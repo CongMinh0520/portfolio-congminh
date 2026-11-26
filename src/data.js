@@ -6,82 +6,75 @@ export { links, SECTIONS, SECTION_OF, marquee, meta, GRADS, DEMO_SETTINGS }
 
 export const demo = {
   skills: [
-    { id: 1, sort: 1, icon: '🔍', title: 'Manual Testing', description: 'Đọc hiểu yêu cầu, viết test case và checklist, test chức năng, giao diện, regression và hỗ trợ UAT trước khi phát hành.', tags: ['Test case', 'Exploratory', 'Regression', 'UAT'] },
-    { id: 2, sort: 2, icon: '🔌', title: 'API & Dữ liệu', description: 'Kiểm tra API thủ công bằng Postman, đối chiếu dữ liệu bằng SQL, xem request và lỗi trên DevTools để khoanh vùng bug.', tags: ['Postman', 'SQL', 'DevTools'] },
-    { id: 3, sort: 3, icon: '🐞', title: 'Quản lý bug & tài liệu', description: 'Báo bug rõ ràng có bước tái hiện và bằng chứng, theo dõi đến khi sửa xong. Đang học thêm automation để rút ngắn thời gian regression.', tags: ['Jira', 'Trello', 'TestRail', 'Google Sheets'] },
+    { id: 1, sort: 1, icon: '🔍', title: 'Phương pháp Kiểm thử', description: 'Functional Testing, Manual Regression, Exploratory & Săn bug (Bug-Hunting), API Testing, Kiểm thử AI Prompt & Hallucination, Thiết kế & Rà soát Test Case, Agile/Scrum.', tags: ['Functional', 'Regression', 'Exploratory', 'AI Prompt & Hallucination', 'Agile/Scrum'] },
+    { id: 2, sort: 2, icon: '🤖', title: 'Ứng dụng AI trong QA', description: 'Điều khiển AI Agent (Claude, Antigravity, Codex) hỗ trợ kiểm thử; dùng Codex, Claude, Antigravity, Grok để tạo test case, phân tích yêu cầu và đánh giá phản hồi AI.', tags: ['Claude', 'Antigravity', 'Codex', 'Grok'] },
+    { id: 3, sort: 3, icon: '📋', title: 'Điều phối Dự án & CS', description: 'Hỗ trợ quản lý Timeline, Daily Scrum & Weekly Task Planning, Follow Task & Vòng đời Bug, Kickstart dự án, Chăm sóc khách hàng và Soạn thảo hợp đồng/báo giá.', tags: ['Daily Scrum', 'Timeline', 'Kickstart', 'Customer Success'] },
+    { id: 4, sort: 4, icon: '🛠️', title: 'Công cụ QA & Quản lý', description: 'Quản lý vòng đời bug, tiến độ dự án và kiểm thử API chuyên sâu qua Lark Suite (Base/Tasks/Docs), Postman, Jira, Monday.com, Git và Google Sheets.', tags: ['Lark Suite', 'Postman', 'Jira', 'Monday.com', 'Git', 'Google Sheets'] },
+    { id: 5, sort: 5, icon: '💻', title: 'Kỹ năng Kỹ thuật & Nền tảng', description: 'Kiểm thử AI Agents, Web CRM/CDP/Admin Dashboard, Mobile (iOS/Android), Web3 Mini-apps & Game; kiểm tra dữ liệu SQL & NoSQL và debug với Chrome DevTools.', tags: ['MySQL', 'PostgreSQL', 'MongoDB', 'HTML/CSS/JS', 'Python', 'DevTools'] },
+    { id: 6, sort: 6, icon: '🎓', title: 'Học vấn & Ngoại ngữ', description: 'Cử nhân Hệ thống Thông tin — ĐH Công nghiệp TP.HCM (IUH, 10/2020 – 09/2025). Tiếng Anh TOEIC 500 — đọc hiểu tốt tài liệu kỹ thuật/API và viết báo cáo lỗi rõ ràng.', tags: ['IUH (2020–2025)', 'Hệ thống Thông tin', 'TOEIC 500'] },
   ],
   jobs: [
-    { id: 1, sort: 1, period: '2025 – Hiện tại', role: 'QA Tester (Manual)', description: 'Công ty ABC — kiểm thử ứng dụng launcher iOS/Android tích hợp ví blockchain và NFT: viết test case, test trên nhiều thiết bị, báo và theo dõi bug trên Jira.' },
-    { id: 2, sort: 2, period: '2024 – 2025', role: 'Junior Tester', description: 'Công ty XYZ — kiểm thử website thương mại điện tử và phần mềm quản lý nhân sự; viết test case trên Google Sheets/TestRail, kiểm tra API bằng Postman.' },
+    { id: 1, sort: 1, period: '06/2025 – Hiện tại', role: 'QA Manual Tester & Project Coordinator · Easy AI Technology Solutions', description: 'Kiểm thử thủ công (Functional, Regression, UI/UX) và đánh giá AI Prompt/Hallucination cho AI Sales & AI Call Agent, Nhân sự số "Jason" (Zalo/Discord), Web CRM/CDP/Admin Dashboard và SEO Content Agent "Notebook" (BV ĐHYD TP.HCM); kiểm thử API bằng Postman. Kiêm Project Coordinator trên Lark Suite (Daily Scrum, plan task, báo cáo tiến độ). Đạt trung bình 105%+ KPI/tháng (cao nhất 110,49%), phát hiện ~500 bugs/tháng.' },
+    { id: 2, sort: 2, period: '10/2026 – Hiện tại', role: 'Customer Success · Easy AI Technology Solutions', description: 'Soạn thảo, quản lý hợp đồng/báo giá đúng hạn; trực tiếp kickstart dự án mới (thu thập yêu cầu, thống nhất phạm vi/tiến độ và bàn giao cho đội dự án). Làm đầu mối sau ký kết: tiếp nhận, tự tái hiện/xác minh bug từ khách hàng, phối hợp Dev khắc phục, kiểm tra lại và cập nhật tiến độ đến khi hoàn tất.' },
+    { id: 3, sort: 3, period: '09/2024 – 01/2025', role: 'Quality Control · Be Earning JSC', description: 'Lập kế hoạch kiểm thử hàng tháng và dẫn dắt nhóm 3 thực tập sinh QA (đạt 90%+ độ phủ kiểm thử). Thiết kế 50+ bộ test suite (2.000+ kịch bản) trên 20+ mini-apps hệ sinh thái Metanode (Web3) và game mobile (iOS/Android), phát hiện 200+ lỗi logic, crash, hiệu năng và API (Postman, DB). Tối ưu quy trình phân loại lỗi trên Monday.com, rút ngắn chu kỳ fix bug trung bình từ 3 ngày xuống 2 ngày.' },
   ],
   projects: [
-    { id: 1, sort: 1, category: 'BLOCKCHAIN · WALLET & NFT', title: 'Kiểm thử launcher tích hợp ví và NFT', grad: 'neon', link: '',
-      description: 'Test thủ công ứng dụng launcher iOS/Android có ví blockchain: tạo/khôi phục ví, gửi nhận token, hiển thị NFT.',
-      role: 'QA Tester (Manual)', duration: 'Đang tham gia', tools: ['Jira', 'Google Sheets', 'Postman', 'Testnet'],
+    { id: 1, sort: 1, category: 'AI AGENTS · ZALO / DISCORD', title: 'AI Sales, AI Call Agent & Nhân sự số "Jason"', grad: 'neon', link: '',
+      description: 'Kiểm thử thủ công, đánh giá AI Prompt/Hallucination và kiểm thử API (webhook, auth) cho các sản phẩm AI Agent thương mại tại Easy AI.',
+      role: 'QA Manual Tester & Project Coordinator', duration: '06/2025 – Hiện tại', tools: ['Claude', 'Antigravity', 'Codex', 'Postman', 'Lark Suite'],
       content: `## Bối cảnh
-Ứng dụng launcher cho iOS và Android, tích hợp sẵn ví blockchain để người dùng giữ token và xem bộ sưu tập NFT ngay trên điện thoại.
+Bộ sản phẩm AI Agent thương mại của Công ty TNHH Giải pháp Công nghệ Easy AI, gồm AI Sales & AI Call Agent và Nhân sự số "Jason" tích hợp trực tiếp trên Zalo và Discord cho khách hàng doanh nghiệp.
 
 ## Mình đã làm gì
-- Viết test case cho các luồng chính: **tạo ví, khôi phục ví bằng cụm từ khôi phục**, đặt mã PIN, khóa/mở ứng dụng
-- Test gửi và nhận token trên **mạng thử nghiệm (testnet)**, kiểm tra số dư, phí giao dịch và trạng thái chờ / thành công / thất bại
-- Kiểm tra hiển thị NFT: ảnh, tên, thông tin bộ sưu tập, trường hợp mất mạng hoặc ảnh lỗi
-- Test trên nhiều thiết bị và phiên bản iOS/Android khác nhau
-- Báo bug trên Jira kèm video quay màn hình, kiểm tra lại sau khi dev sửa
-
-## Điều mình học được
-Với ví, một lỗi nhỏ cũng ảnh hưởng tới tài sản người dùng, nên mình luôn test kỹ các trường hợp biên: nhập sai địa chỉ ví, số dư không đủ, mạng chập chờn giữa lúc gửi.
-
-> Ghi chú: đây là nội dung mẫu, sửa trong Admin → Dự án.` },
-    { id: 2, sort: 2, category: 'WEB · THƯƠNG MẠI ĐIỆN TỬ', title: 'Kiểm thử website bán hàng', grad: 'sunset', link: '',
-      description: 'Test giỏ hàng, thanh toán và mã giảm giá trên nhiều trình duyệt trước mỗi lần phát hành.',
-      role: 'Manual Tester', duration: 'Khoảng 6 tháng', tools: ['TestRail', 'Jira', 'Chrome DevTools', 'Postman'],
-      content: `## Bối cảnh
-Website bán lẻ với giỏ hàng, mã giảm giá và nhiều phương thức thanh toán, phát hành bản mới định kỳ.
-
-## Mình đã làm gì
-- Viết test case theo từng chức năng: tìm kiếm, giỏ hàng, **mã giảm giá**, thanh toán, lịch sử đơn hàng
-- Ưu tiên test theo rủi ro: luồng thanh toán và khuyến mãi được test kỹ nhất
-- Test trên Chrome, Safari, Firefox và giao diện điện thoại
-- Dùng DevTools xem request lỗi, dùng Postman kiểm tra lại API giỏ hàng khi nghi lỗi nằm ở phía server
-- Chạy lại bộ test regression trước mỗi lần phát hành
+- Tự đánh giá yêu cầu và kết hợp AI (**Codex, Claude, Antigravity, Grok**) xây dựng test case từ tài liệu PO
+- Thực hiện kiểm thử thủ công (**Functional, Regression, UI/UX**) và đánh giá phản hồi AI bằng **checklist prompt** để phát hiện hallucination, sai lệch thông tin và tình huống ngoài phạm vi
+- Kiểm thử API bằng **Postman** (payload, status code, webhook, xác thực) và đề xuất cải tiến UI/UX
+- Kiêm nhiệm **Project Coordinator** trên Lark Suite: hỗ trợ quản lý timeline, xếp ưu tiên, Daily Scrum, plan task hàng tuần và làm việc với khách hàng
 
 ## Kết quả
-Các lỗi nghiêm trọng ở luồng thanh toán và áp mã giảm giá được phát hiện và sửa trước khi lên bản chính thức.
-
-> Ghi chú: đây là nội dung mẫu, sửa trong Admin → Dự án.` },
-    { id: 3, sort: 3, category: 'MOBILE · iOS / ANDROID', title: 'Kiểm thử ứng dụng di động', grad: 'orange', link: '',
-      description: 'Test chức năng và giao diện app trên nhiều dòng máy, kiểm tra thông báo, quyền truy cập và trường hợp mất mạng.',
-      role: 'Manual Tester', duration: 'Khoảng 4 tháng', tools: ['Jira', 'Google Sheets', 'Postman'],
+- Duy trì hiệu suất phát hiện **~500 lỗi/tháng** (chức năng, logic, UI/UX)
+- Đạt trung bình **105%+ KPI/tháng** trong 6 tháng đầu 2026 (cao nhất **110,49%**)` },
+    { id: 2, sort: 2, category: 'AI CONTENT AGENT · HEALTHCARE', title: 'Agent viết bài SEO "Notebook" (BV ĐHYD TP.HCM)', grad: 'sunset', link: '',
+      description: 'Kiểm thử chức năng, chất lượng nội dung AI và kiểm soát hallucination cho Agent viết bài SEO triển khai cho Bệnh viện Đại học Y Dược TP.HCM.',
+      role: 'QA Manual Tester', duration: '06/2025 – Hiện tại', tools: ['Prompt Checklist', 'Postman', 'Lark Suite', 'Chrome DevTools'],
       content: `## Bối cảnh
-Ứng dụng di động chạy trên cả iOS và Android, cần ổn định trên nhiều kích thước màn hình và phiên bản hệ điều hành.
+Sản phẩm Agent viết bài SEO "Notebook" được Easy AI triển khai cho **Bệnh viện Đại học Y Dược TP.HCM (BV ĐHYD)**, đòi hỏi độ chính xác thông tin y khoa cao và cấu trúc chuẩn SEO.
 
 ## Mình đã làm gì
-- Lập ma trận thiết bị cần test (dòng máy, phiên bản hệ điều hành, kích thước màn hình)
-- Test các luồng chính, thông báo đẩy, quyền camera / vị trí, chế độ sáng tối
-- Test các tình huống thực tế: **mất mạng, chuyển ứng dụng nền, xoay màn hình, pin yếu**
-- Kiểm tra cài đặt mới và cập nhật từ bản cũ lên bản mới
+- Thiết kế checklist prompt chuyên biệt để kiểm tra **hallucination**, sai lệch kiến thức y khoa và các tình huống ngoài phạm vi
+- Kiểm thử luồng tạo bài, chỉnh sửa, xuất bản và tích hợp API qua **Postman**
+- Phối hợp cùng PO và khách hàng tinh chỉnh yêu cầu, đảm bảo đầu ra đáp ứng tiêu chuẩn nội dung thực tế
 
 ## Kết quả
-Bắt được nhiều lỗi giao diện chỉ xuất hiện trên một số dòng máy và lỗi mất dữ liệu khi ứng dụng bị đưa xuống nền.
-
-> Ghi chú: đây là nội dung mẫu, sửa trong Admin → Dự án.` },
-    { id: 4, sort: 4, category: 'PHẦN MỀM QUẢN LÝ · HR', title: 'Kiểm thử hệ thống quản lý nhân sự', grad: 'gold', link: '',
-      description: 'Test phân quyền, chấm công, tính lương và báo cáo; đối chiếu dữ liệu bằng SQL.',
-      role: 'Junior Tester', duration: 'Khoảng 5 tháng', tools: ['TestRail', 'SQL', 'Jira', 'Excel'],
+Phát hiện và ngăn chặn sớm các lỗi sai lệch thông tin AI trước khi bàn giao, đảm bảo tiến độ triển khai cho khách hàng.` },
+    { id: 3, sort: 3, category: 'WEB · CRM / CDP / ADMIN', title: 'Hệ thống Web CRM, CDP & Admin Dashboard', grad: 'orange', link: '',
+      description: 'Kiểm thử toàn diện các hệ thống Web CRM/CDP/Admin Dashboard, kiểm tra API và đối chiếu dữ liệu SQL/NoSQL.',
+      role: 'QA Manual Tester & Customer Success', duration: '06/2025 – Hiện tại', tools: ['Postman', 'PostgreSQL', 'MongoDB', 'Chrome DevTools', 'Lark Suite'],
       content: `## Bối cảnh
-Phần mềm quản lý nhân sự nội bộ: hồ sơ nhân viên, chấm công, nghỉ phép, tính lương và báo cáo cho quản lý.
+Hệ thống Web CRM, CDP và Admin Dashboard phục vụ quản lý dữ liệu khách hàng, cấu hình AI Agent và theo dõi vận hành cho doanh nghiệp.
 
 ## Mình đã làm gì
-- Test **phân quyền** theo vai trò: nhân viên, trưởng phòng, nhân sự, quản trị
-- Test luồng xin nghỉ phép và duyệt nhiều cấp
-- Kiểm tra công thức chấm công, tính lương với các trường hợp đặc biệt (làm thêm giờ, nghỉ không lương, vào giữa tháng)
-- Dùng **SQL** đối chiếu số liệu trên báo cáo với dữ liệu trong database
-- Xuất file Excel và kiểm tra định dạng, số liệu
+- Kiểm thử thủ công **Functional, Regression và UI/UX** trên toàn bộ luồng quản trị, phân quyền và báo cáo
+- Kiểm thử API với **Postman** (payload, status code, authentication) và đối chiếu dữ liệu trong **SQL/NoSQL**
+- Tiếp nhận, tự tái hiện/xác minh bug từ khách hàng sau ký kết, phối hợp Dev sửa lỗi và kiểm tra lại đến khi hoàn tất
 
 ## Kết quả
-Phát hiện các lỗi sai số khi tính lương ở trường hợp đặc biệt và lỗi phân quyền cho xem dữ liệu không đúng vai trò.
+Đảm bảo hệ thống vận hành ổn định, nâng cao tốc độ xử lý sự cố và sự hài lòng của khách hàng doanh nghiệp.` },
+    { id: 4, sort: 4, category: 'WEB3 · MINI-APPS & MOBILE GAMES', title: 'Hệ sinh thái Metanode (Web3) & Game Mobile', grad: 'gold', link: '',
+      description: 'Thiết kế 50+ test suite (2.000+ kịch bản) cho 20+ mini-apps Web3 và game mobile (iOS/Android), dẫn dắt nhóm 3 thực tập sinh QA.',
+      role: 'Quality Control · Be Earning JSC', duration: '09/2024 – 01/2025', tools: ['Postman', 'Monday.com', 'MySQL', 'Android / iOS', 'Google Sheets'],
+      content: `## Bối cảnh
+Hệ sinh thái **Metanode (Web3)** gồm 20+ mini-apps và các tựa game mobile trên Android/iOS tại Công ty Cổ phần Be Earning (Be Earning JSC).
 
-> Ghi chú: đây là nội dung mẫu, sửa trong Admin → Dự án.` },
+## Mình đã làm gì
+- Lập kế hoạch kiểm thử hàng tháng và **dẫn dắt nhóm 3 thực tập sinh QA**, đảm bảo **90%+ độ phủ kiểm thử** đúng tiến độ
+- Thiết kế **50+ bộ test suite (2.000+ kịch bản)** trên 20+ mini-apps Web3 và game mobile
+- Kiểm thử API (input validation, token auth) bằng **Postman** và kiểm tra dữ liệu DB
+- Review test case của đồng đội và phối hợp BA, Developer tối ưu quy trình phân loại lỗi trên **Monday.com**
+
+## Kết quả
+- Phát hiện **200+ lỗi** logic, crash, hiệu năng và API
+- Rút ngắn chu kỳ fix bug trung bình từ **3 ngày xuống còn 2 ngày**` },
   ],
   posts: [
     // Các bài viết mới (viết lại có nguồn tham khảo), sort âm để nằm trên cùng
@@ -427,9 +420,8 @@ Dùng **testnet** và token thử nghiệm, không dùng tiền thật. Ghi rõ 
     { id: 5, sort: 5, label: 'Blog', href: '#blog' },
   ],
   socials: [
-    { id: 1, sort: 1, label: 'GitHub', url: 'https://github.com/' },
-    { id: 2, sort: 2, label: 'LinkedIn', url: 'https://linkedin.com/' },
-    { id: 3, sort: 3, label: 'Facebook', url: 'https://facebook.com/' },
+    { id: 1, sort: 1, label: 'GitHub', url: 'https://github.com/CongMinh0520' },
+    { id: 2, sort: 2, label: 'LinkedIn', url: 'https://linkedin.com/in/cong-minh-nh' },
   ],
   settings: DEMO_SETTINGS,
 }
@@ -437,78 +429,71 @@ Dùng **testnet** và token thử nghiệm, không dùng tiền thật. Ghi rõ 
 // ---- Bản English của nội dung mẫu (sửa trong Admin, tab English của từng form) ----
 const EN = {
   skills: {
-    1: { title: 'Manual Testing', description: 'Analysing requirements, writing test cases and checklists, testing functionality, UI and regression, and supporting UAT before release.', tags: ['Test cases', 'Exploratory', 'Regression', 'UAT'] },
-    2: { title: 'API & Data', description: 'Testing APIs manually with Postman, checking data with SQL, and reading requests and errors in DevTools to narrow down bugs.', tags: ['Postman', 'SQL', 'DevTools'] },
-    3: { title: 'Bug tracking & documentation', description: 'Clear bug reports with reproduction steps and evidence, followed through until fixed. Currently learning automation to shorten regression time.', tags: ['Jira', 'Trello', 'TestRail', 'Google Sheets'] },
+    1: { title: 'Testing Methodologies', description: 'Functional Testing, Manual Regression Testing, Exploratory & Bug-Hunting, API Testing, AI Prompt & Hallucination Testing, Test Case Design & Review, Agile/Scrum.', tags: ['Functional', 'Regression', 'Exploratory', 'AI Prompt & Hallucination', 'Agile/Scrum'] },
+    2: { title: 'AI Applications in QA', description: 'Operating AI Agents (Claude, Antigravity, Codex) to facilitate QA; leveraging Codex, Claude, Antigravity, and Grok for test case generation, requirement analysis, and AI output evaluation.', tags: ['Claude', 'Antigravity', 'Codex', 'Grok'] },
+    3: { title: 'Project Coordination & CS', description: 'Timeline Management Support, Daily Scrum & Weekly Task Planning, Task Follow-up & Bug Lifecycle, Project Kickstart & Customer Success, Contract/Quotation Drafting.', tags: ['Daily Scrum', 'Timeline', 'Kickstart', 'Customer Success'] },
+    4: { title: 'QA & Management Tools', description: 'Managing bug lifecycles, project timelines, and API testing with Lark Suite (Base/Tasks/Docs), Postman, Jira, Monday.com, Git, and Google Sheets.', tags: ['Lark Suite', 'Postman', 'Jira', 'Monday.com', 'Git', 'Google Sheets'] },
+    5: { title: 'Technical Skills & Platforms', description: 'Testing AI Agents, Web CRM/CDP/Admin Dashboards, Mobile Apps (iOS/Android), Web3 Mini-apps & Games; SQL & NoSQL verification and debugging with Chrome DevTools.', tags: ['MySQL', 'PostgreSQL', 'MongoDB', 'HTML/CSS/JS', 'Python', 'DevTools'] },
+    6: { title: 'Education & Languages', description: 'Bachelor of Information Systems — Industrial University of Ho Chi Minh City (IUH, 10/2020 – 09/2025). English TOEIC 500 — proficient in reading technical/API docs and writing clear bug reports.', tags: ['IUH (2020–2025)', 'Information Systems', 'TOEIC 500'] },
   },
   jobs: {
-    1: { period: '2025 – Present', role: 'QA Tester (Manual)', description: 'ABC Company — testing an iOS/Android launcher app with a built-in blockchain wallet and NFTs: writing test cases, testing across many devices, reporting and tracking bugs in Jira.' },
-    2: { period: '2024 – 2025', role: 'Junior Tester', description: 'XYZ Company — testing an e-commerce website and an HR management system; writing test cases in Google Sheets/TestRail and checking APIs with Postman.' },
+    1: { period: '06/2025 – Present', role: 'QA Manual Tester & Project Coordinator · Easy AI Technology Solutions', description: 'Manual testing (Functional, Regression, UI/UX) and AI Prompt/Hallucination evaluation for AI Sales & AI Call Agents, "Jason" Digital Employee (Zalo/Discord), Web CRM/CDP/Admin Dashboards, and "Notebook" SEO Content Agent (University Medical Center HCMC); API testing with Postman. Project Coordinator on Lark Suite (Daily Scrum, weekly planning, progress reports). Achieved 105%+ average monthly KPI (peaking at 110.49%) with ~500 bugs/month.' },
+    2: { period: '10/2026 – Present', role: 'Customer Success · Easy AI Technology Solutions', description: 'Drafted and managed client contracts and quotations accurately on schedule; led project kickstarts (gathering requirements, aligning scope/timelines, handoff to project team). Primary post-sale liaison: received, reproduced, and verified customer-reported bugs, coordinated fixes with developers, and re-tested until full resolution.' },
+    3: { period: '09/2024 – 01/2025', role: 'Quality Control · Be Earning JSC', description: 'Developed monthly test plans and led a team of 3 QA interns (90%+ requirement and feature test coverage). Designed 50+ test suites (2,000+ scenarios) across 20+ mini-apps in the Metanode (Web3) ecosystem and mobile games (Android/iOS), detecting 200+ logic, crash, performance, and API bugs via Postman and DB verification. Optimized bug triage on Monday.com, shortening average bug-fix cycle from 3 days to 2 days.' },
   },
   projects: {
-    1: { category: 'BLOCKCHAIN · WALLET & NFT', title: 'Testing a launcher with a built-in wallet and NFTs', role: 'QA Tester (Manual)', duration: 'Ongoing',
-      description: 'Manual testing of an iOS/Android launcher with a blockchain wallet: creating/restoring wallets, sending and receiving tokens, displaying NFTs.',
+    1: { category: 'AI AGENTS · ZALO / DISCORD', title: 'AI Sales, AI Call Agents & "Jason" Digital Employee', role: 'QA Manual Tester & Project Coordinator', duration: '06/2025 – Present',
+      description: 'Manual testing, AI Prompt/Hallucination evaluation, and API testing (webhooks, auth) for commercial AI Agent products at Easy AI.',
       content: `## Context
-A launcher app for iOS and Android with a built-in blockchain wallet, so users can hold tokens and browse their NFT collections right on their phone.
+Flagship commercial AI Agent products at Easy AI Technology Solutions, including AI Sales & AI Call Agents and the "Jason" Digital Employee integrated with Zalo and Discord for enterprise clients.
 
 ## What I did
-- Wrote test cases for the main flows: **creating a wallet, restoring it with a recovery phrase**, setting a PIN, locking/unlocking the app
-- Tested sending and receiving tokens on a **testnet**, checking balances, fees and pending / success / failed states
-- Checked NFT display: image, name, collection info, plus offline and broken-image cases
-- Tested on many devices and iOS/Android versions
-- Reported bugs in Jira with screen recordings and retested after fixes
-
-## What I learned
-With a wallet, a small bug can affect users' assets, so I always test edge cases carefully: wrong wallet address, insufficient balance, an unstable connection in the middle of a transfer.
-
-> Note: this is sample content, edit it in Admin → Projects.` },
-    2: { category: 'WEB · E-COMMERCE', title: 'Testing an online store', role: 'Manual Tester', duration: 'About 6 months',
-      description: 'Testing the cart, checkout and discount codes across browsers before every release.',
-      content: `## Context
-A retail website with a shopping cart, discount codes and several payment methods, releasing new versions regularly.
-
-## What I did
-- Wrote test cases per feature: search, cart, **discount codes**, checkout, order history
-- Prioritised by risk: checkout and promotions were tested most thoroughly
-- Tested on Chrome, Safari, Firefox and mobile layouts
-- Used DevTools to inspect failing requests and Postman to recheck the cart API when a bug looked server-side
-- Ran the regression suite before every release
+- Analyzed requirements independently and leveraged AI tools (**Codex, Claude, Antigravity, Grok**) to build test cases from PO specifications
+- Executed manual testing (**Functional, Regression, UI/UX**) and evaluated AI Agent outputs via **structured prompt checklists** to detect hallucinations, factual inaccuracies, and out-of-scope edge cases
+- Performed API testing with **Postman** (payloads, status codes, webhooks, authentication) and proposed UI/UX improvements
+- Acted as **Project Coordinator** on Lark Suite: timeline management, task prioritization, Daily Scrum, weekly task planning, and client communication
 
 ## Results
-Serious bugs in the checkout flow and discount handling were found and fixed before going live.
-
-> Note: this is sample content, edit it in Admin → Projects.` },
-    3: { category: 'MOBILE · iOS / ANDROID', title: 'Testing a mobile app', role: 'Manual Tester', duration: 'About 4 months',
-      description: 'Functional and UI testing across many phone models, including notifications, permissions and offline cases.',
+- Uncovered **~500 functional, logic, and UI/UX bugs per month**
+- Achieved **105%+ average monthly KPI** across H1 2026 (peaking at **110.49%**)` },
+    2: { category: 'AI CONTENT AGENT · HEALTHCARE', title: '"Notebook" SEO Content Agent (UMC HCMC)', role: 'QA Manual Tester', duration: '06/2025 – Present',
+      description: 'Functional testing, AI content quality evaluation, and hallucination control for the "Notebook" SEO Content Agent deployed for University Medical Center HCMC.',
       content: `## Context
-A mobile app running on both iOS and Android that needs to stay stable across screen sizes and OS versions.
+The "Notebook" SEO Content Agent deployed by Easy AI for **University Medical Center HCMC (BV ĐHYD)**, requiring high factual accuracy for medical content and SEO compliance.
 
 ## What I did
-- Built a device matrix to cover (models, OS versions, screen sizes)
-- Tested the main flows, push notifications, camera / location permissions, light and dark mode
-- Tested real-life situations: **no connection, app sent to background, screen rotation, low battery**
-- Checked fresh installs and upgrades from older versions
+- Built structured prompt checklists to detect **hallucinations**, factual inaccuracies, and out-of-scope responses
+- Tested article generation, editing, publishing workflows, and API integrations via **Postman**
+- Collaborated with PO and stakeholders to refine requirements and ensure production-ready output quality
 
 ## Results
-Caught several UI bugs that only appeared on certain models and a data-loss bug when the app was sent to the background.
-
-> Note: this is sample content, edit it in Admin → Projects.` },
-    4: { category: 'MANAGEMENT SOFTWARE · HR', title: 'Testing an HR management system', role: 'Junior Tester', duration: 'About 5 months',
-      description: 'Testing permissions, attendance, payroll and reports; cross-checking data with SQL.',
+Caught factual and formatting edge cases early before handoff, ensuring on-time deployment for the hospital.` },
+    3: { category: 'WEB · CRM / CDP / ADMIN', title: 'Web CRM, CDP & Admin Dashboard Systems', role: 'QA Manual Tester & Customer Success', duration: '06/2025 – Present',
+      description: 'End-to-end manual testing of Web CRM/CDP/Admin Dashboards, API verification, and SQL/NoSQL data validation.',
       content: `## Context
-Internal HR software: employee records, attendance, leave, payroll and reports for managers.
+Web CRM, CDP, and Admin Dashboard platforms for managing customer data, configuring AI Agents, and monitoring enterprise operations.
 
 ## What I did
-- Tested **role-based permissions**: employee, team lead, HR, admin
-- Tested leave requests with multi-level approval
-- Checked attendance and payroll formulas with special cases (overtime, unpaid leave, joining mid-month)
-- Used **SQL** to cross-check report figures against the database
-- Exported Excel files and checked formatting and numbers
+- Executed **Functional, Regression, and UI/UX testing** across admin workflows, permissions, and reporting
+- Verified APIs with **Postman** (payloads, status codes, authentication) and validated data across **SQL/NoSQL** databases
+- Acted as primary post-sale liaison: received, reproduced, and verified customer-reported bugs, coordinated fixes with developers, and re-tested until full resolution
 
 ## Results
-Found payroll calculation errors in special cases and a permission bug that showed data to the wrong roles.
+Maintained platform stability and improved customer issue resolution speed.` },
+    4: { category: 'WEB3 · MINI-APPS & MOBILE GAMES', title: 'Metanode (Web3) Ecosystem & Mobile Games', role: 'Quality Control · Be Earning JSC', duration: '09/2024 – 01/2025',
+      description: 'Designed 50+ test suites (2,000+ scenarios) across 20+ Web3 mini-apps and mobile games (iOS/Android), leading 3 QA interns.',
+      content: `## Context
+The **Metanode (Web3)** ecosystem spanning 20+ mini-apps and mobile games on Android/iOS at Be Earning JSC.
 
-> Note: this is sample content, edit it in Admin → Projects.` },
+## What I did
+- Developed monthly test plans and **led a team of 3 QA interns**, consistently achieving **90%+ requirement and feature test coverage** on schedule
+- Designed **50+ test suites (2,000+ scenarios)** across 20+ Web3 mini-apps and mobile games
+- Tested APIs (input validation, token auth) via **Postman** and performed database verification
+- Reviewed peers' test cases and collaborated with BAs and Developers to optimize bug triage on **Monday.com**
+
+## Results
+- Detected **200+ logic, crash, performance, and API bugs**
+- Shortened the average bug-fix cycle from **3 days to 2 days**` },
   },
   footer_links: { 1: { label: 'Home' }, 2: { label: 'Skills' }, 3: { label: 'Experience' }, 4: { label: 'Projects' }, 5: { label: 'Blog' } },
 }
