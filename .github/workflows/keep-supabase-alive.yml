@@ -1,0 +1,25 @@
+name: Giữ kết nối Supabase Free
+
+on:
+  schedule:
+    # Chạy mỗi 4 ngày lúc 02:00 UTC (09:00 giờ VN) để Supabase Free không tự Pause sau 7 ngày không hoạt động
+    - cron: '0 2 */4 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "Chưa đặt VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY trong GitHub Actions Secrets hoặc Variables — bỏ qua."
+            exit 0
+          fi
+          URL="${SUPABASE_URL%/}/rest/v1/settings?select=id&limit=1"
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" "$URL" -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
+          echo "HTTP status: $STATUS"
+          [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 300 ]

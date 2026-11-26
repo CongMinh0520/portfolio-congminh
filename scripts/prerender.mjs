@@ -32,8 +32,8 @@ async function homeData() {
 
 let data
 try { data = await homeData() } catch (e) {
-  console.error('prerender: không tải được dữ liệu:', e.message)
-  process.exit(process.env.VERCEL ? 1 : 0)
+  console.warn('prerender: không tải được từ Supabase, dùng dữ liệu dự phòng từ src/data.js:', e.message)
+  data = (await import('../src/data.js')).demo
 }
 
 const shell = readFileSync(join(DIST, 'app.html'), 'utf8')
