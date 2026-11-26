@@ -39,8 +39,8 @@ export const SECTIONS = [
 ]
 export const SECTION_OF = { skills: 'sec_skills', experience: 'sec_experience', work: 'sec_work', bugs: 'sec_bugs', blog: 'sec_blog', contact: 'sec_contact' }
 
-export const marquee = ['MANUAL TESTING','TEST CASE','API TESTING','MOBILE APP','BLOCKCHAIN WALLET','BUG TRACKING']
-export const meta = [['2','Năm kinh nghiệm QA'],['4','Lĩnh vực đã test'],['Web · App','Nền tảng']]
+export const marquee = ['MANUAL TESTING','AI AGENT TESTING','API TESTING','POSTMAN','WEB & MOBILE','WEB3 MINI-APPS','PROJECT COORDINATOR','LARK SUITE']
+export const meta = [['~2 năm','Kinh nghiệm QA'],['~500','Bugs / tháng'],['105%+','KPI trung bình']]
 
 // Tailwind cần thấy class đầy đủ trong source nên map theo key
 export const GRADS = {
@@ -53,14 +53,14 @@ export const GRADS = {
 
 // Cài đặt mẫu: dùng làm giá trị mặc định cho cột còn trống
 export const DEMO_SETTINGS = {
-    footer_tagline: 'Manual QA Tester — giúp sản phẩm chạy ổn định và đáng tin cậy trước khi tới tay người dùng.',
-    availability: 'Đang tìm vị trí QA Tester',
-    email: 'congminh@example.com',
-    phone: '+84 900 000 000',
-    address: 'TP. Hồ Chí Minh, Việt Nam',
+    footer_tagline: 'Nguyễn Hà Công Minh — QA Manual Tester & Project Coordinator. Kiểm thử AI Agent, Web & Mobile và Web3.',
+    availability: 'QA Manual Tester · Easy AI Technology Solutions',
+    email: 'congminh.iuh.1707@gmail.com',
+    phone: '0383635430',
+    address: 'Gò Vấp, TP.HCM',
     working_hours: 'Thứ 2 – Thứ 6 · 9:00 – 18:00',
     cv_url: '',
-    copyright: '© 2026 Công Minh. All rights reserved.',
+    copyright: '© 2026 Nguyễn Hà Công Minh. All rights reserved.',
     footer_note: 'Thiết kế & xây dựng với React, Tailwind và Supabase.',
     hidden: ['footer_note'],
     cursor_effect: 'none',
@@ -69,22 +69,22 @@ export const DEMO_SETTINGS = {
     hero: {},
   }
 DEMO_SETTINGS.en = {
-  footer_tagline: 'Manual QA Tester — helping products run reliably before they reach users.',
-  availability: 'Looking for a QA Tester role',
-  address: 'Ho Chi Minh City, Vietnam',
+  footer_tagline: 'Nguyen Ha Cong Minh — QA Manual Tester & Project Coordinator. Testing AI Agents, Web & Mobile, and Web3.',
+  availability: 'QA Manual Tester · Easy AI Technology Solutions',
+  address: 'Go Vap, HCMC, Vietnam',
   working_hours: 'Mon – Fri · 9:00 – 18:00',
-  copyright: '© 2026 Công Minh. All rights reserved.',
+  copyright: '© 2026 Nguyen Ha Cong Minh. All rights reserved.',
   footer_note: 'Designed & built with React, Tailwind and Supabase.',
 }
 DEMO_SETTINGS.hero = { en: {
   badge: { text: 'OPEN TO QA OPPORTUNITIES' },
-  card1: { value: 'Manual', label: 'QA Tester' },
-  marquee: { items: { 0: 'MANUAL TESTING', 1: 'TEST CASE', 2: 'API TESTING', 3: 'MOBILE APP', 4: 'BLOCKCHAIN WALLET', 5: 'REGRESSION', 6: 'BUG TRACKING' } },
+  card1: { value: 'QA Manual', label: 'AI · Web · Web3' },
+  marquee: { items: { 0: 'MANUAL TESTING', 1: 'AI AGENT TESTING', 2: 'API TESTING', 3: 'POSTMAN', 4: 'WEB & MOBILE', 5: 'WEB3 MINI-APPS', 6: 'PROJECT COORDINATOR', 7: 'LARK SUITE' } },
   title: { before: 'I find ', highlight: 'bugs', after: ' before your users do' },
-  lead: 'Công Minh — Manual QA Tester with nearly 2 years of experience testing e-commerce websites, mobile apps, management software and blockchain wallets. I write thorough test cases, clear bug reports, and I am learning automation.',
+  lead: 'Nguyen Ha Cong Minh — QA Manual Tester with nearly 2 years of experience testing AI Agents, Web & Mobile applications, and Web3 ecosystems, alongside working as a Project Coordinator. Proficient in AI-assisted test case design, operating AI Agents (Claude, Antigravity, Codex), and API testing with Postman (~500 bugs/month, 105%+ KPI).',
   buttons: { primary: 'View projects', secondary: 'Contact' },
-  stats: { 0: { value: '2', label: 'Years in QA' }, 1: { value: '4', label: 'Product domains' }, 2: { value: 'Web · App', label: 'Platforms tested' } },
-  card2: { value: 'Mobile', label: 'iOS · Android' },
-  post_cta: { title: 'Need a careful tester for your product?', text: 'Happy to talk about manual testing for your website, mobile app or blockchain product.', button: 'Discuss your project' },
+  stats: { 0: { value: '~2 yrs', label: 'QA Experience' }, 1: { value: '~500', label: 'Bugs / month' }, 2: { value: '105%+', label: 'Average KPI' } },
+  card2: { value: '105%+ KPI', label: '~500 bugs/month' },
+  post_cta: { title: 'Need a careful tester for your product?', text: 'Happy to talk about manual testing for your AI Agent, website, mobile app or Web3 product.', button: 'Discuss your project' },
 } }
 
