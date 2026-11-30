@@ -973,66 +973,14 @@ function DataTab({ toast, onChanged, initialSub }) {
 }
 
 /* ==================== TAB 8: TÀI KHOẢN & HỆ THỐNG ==================== */
-function HealthCheckCard() {
-  const a = useA()
-  const [checks, setChecks] = useState(null)
-  const runCheck = async () => {
-    setChecks('loading')
-    if (demoMode) {
-      setChecks([
-        ['Supabase Database', 'warn', a('Đang chạy chế độ Demo trong trình duyệt')],
-        ['Kho file Storage (media)', 'warn', a('Bản demo lưu bằng data URL')],
-        ['Cloudflare Turnstile', import.meta.env.VITE_TURNSTILE_SITE_KEY ? 'ok' : 'warn', import.meta.env.VITE_TURNSTILE_SITE_KEY ? a('Đã gắn Site Key') : a('Chưa cấu hình VITE_TURNSTILE_SITE_KEY')],
-      ])
-      return
-    }
-    const t0 = performance.now()
-    const db = await supabase.from('settings').select('id').eq('id', 1).maybeSingle().then(r => (r.error ? ['err', r.error.message] : ['ok', `${Math.round(performance.now() - t0)} ms`]), e => ['err', e.message])
-    const st = await supabase.storage.from('media').list('', { limit: 1 }).then(r => (r.error ? ['err', r.error.message] : ['ok', a('Đọc/ghi tốt')]), e => ['err', e.message])
-    const pub = await supabase.from('publish_state').select('id').eq('id', 1).maybeSingle().then(r => (r.error ? ['warn', a('Chưa chạy migration-xuat-ban.sql')] : ['ok', a('Sẵn sàng')]), () => ['warn', a('Chưa bật')])
-    setChecks([
-      ['Supabase Database (settings)', db[0], db[1]],
-      ['Kho ảnh & PDF (Storage · media)', st[0], st[1]],
-      ['Trạng thái Xuất bản (publish_state)', pub[0], pub[1]],
-      ['Chống spam Cloudflare Turnstile', import.meta.env.VITE_TURNSTILE_SITE_KEY ? 'ok' : 'warn', import.meta.env.VITE_TURNSTILE_SITE_KEY ? a('Đã gắn Site Key') : a('Đang dùng ô xác nhận dự phòng (chưa đặt VITE_TURNSTILE_SITE_KEY)')],
-      ['Cấu hình môi trường', configured ? 'ok' : 'warn', configured ? a('Đầy đủ URL & Anon Key') : a('Thiếu biến môi trường')],
-    ])
-  }
-  useEffect(() => { runCheck() }, [])
-  const badge = st => st === 'ok' ? 'bg-emerald-500/15 text-emerald-300' : st === 'err' ? 'bg-red-500/15 text-red-300' : 'bg-[#f8d27c]/15 text-[#f8d27c]'
-  const dot = st => st === 'ok' ? 'OK' : st === 'err' ? 'LỖI' : 'LƯU Ý'
-
-  return (
-    <section className="mx-auto mb-6 max-w-[920px] rounded-xl border border-line bg-card">
-      <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-        <div><h2 className="font-semibold">{a('Kiểm tra sức khỏe hệ thống')}</h2><p className="text-xs text-muted">{a('Kiểm tra trực tiếp kết nối từ trình duyệt tới Database và kho lưu trữ.')}</p></div>
-        <button type="button" onClick={runCheck} className={`${ghost} px-3 py-1.5 text-xs`}>↻ {a('Kiểm tra lại')}</button>
-      </header>
-      <div className="divide-y divide-line px-5">
-        {checks === 'loading' || !checks ? (
-          <p className="py-5 text-sm text-muted">{a('Đang kiểm tra kết nối…')}</p>
-        ) : checks.map(([name, st, detail]) => (
-          <div key={name} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-            <span className="font-medium">{a(name)}</span>
-            <span className="flex items-center gap-2">
-              <span className="text-xs text-muted">{detail}</span>
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${badge(st)}`}>{a(dot(st))}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 function SystemTab({ session, toast, initialSub }) {
   const [sub, setSub] = useState(initialSub || 'account')
   useEffect(() => { if (initialSub) setSub(initialSub) }, [initialSub])
   return (
     <div>
-      <SubNav items={[['account', 'Tài khoản & Bảo mật 2 bước'], ['version', 'Trạng thái hệ thống & Phiên bản']]} value={sub} onChange={setSub} />
+      <SubNav items={[['account', 'Tài khoản & Bảo mật 2 bước'], ['version', 'Thông tin web & Phiên bản']]} value={sub} onChange={setSub} />
       {sub === 'account' && <AccountAdmin session={session} toast={toast} />}
-      {sub === 'version' && <><HealthCheckCard /><VersionAdmin /></>}
+      {sub === 'version' && <VersionAdmin />}
     </div>
   )
 }
