@@ -55,7 +55,7 @@ export const GRADS = {
 export const DEMO_SETTINGS = {
     footer_tagline: 'Nguyễn Hà Công Minh — QA Manual Tester & Project Coordinator. Kiểm thử AI Agent, Web & Mobile và Web3.',
     availability: 'QA Manual Tester · Easy AI Technology Solutions',
-    email: 'congminh.iuh.1707@gmail.com',
+    email: 'nguyenhacongminh1707@gmail.com',
     phone: '0383635430',
     address: 'Gò Vấp, TP.HCM',
     working_hours: 'Thứ 2 – Thứ 6 · 9:00 – 18:00',

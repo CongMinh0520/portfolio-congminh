@@ -9,7 +9,7 @@ values (
   1,
   $cv$Nguyễn Hà Công Minh — QA Manual Tester & Project Coordinator. Kiểm thử AI Agent, Web & Mobile và Web3.$cv$,
   $cv$QA Manual Tester · Easy AI Technology Solutions$cv$,
-  $cv$congminh.iuh.1707@gmail.com$cv$,
+  $cv$nguyenhacongminh1707@gmail.com$cv$,
   $cv$0383635430$cv$,
   $cv$Gò Vấp, TP.HCM$cv$,
   $cv$Thứ 2 – Thứ 6 · 9:00 – 18:00$cv$,
