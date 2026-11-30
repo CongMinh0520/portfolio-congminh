@@ -148,8 +148,8 @@ export const UI = {
     'qa.ok': 'Đạt', 'qa.no': 'Chưa đạt', 'qa.seo.desc': 'Kết quả tự kiểm thử trang web portfolio: điểm Lighthouse, trình duyệt đã test, checklist trợ năng và các bug đã tìm ra.',
     // CV online
     'cv.view': 'Xem CV online', 'cv.print': 'In / Lưu PDF', 'cv.pdf': 'Tải file PDF', 'cv.tip': 'Mẹo: trong hộp thoại in, chọn "Lưu dưới dạng PDF" và tắt "Đầu trang và chân trang".',
-    'cv.role': 'Manual QA Tester', 'cv.about': 'Giới thiệu', 'cv.skills': 'Kỹ năng', 'cv.exp': 'Kinh nghiệm', 'cv.projects': 'Dự án', 'cv.bugs': 'Bug report mẫu', 'cv.web': 'Portfolio',
-    'cv.seo': 'CV online của Công Minh, Manual QA Tester: kỹ năng, kinh nghiệm và dự án. In hoặc lưu PDF ngay trên trình duyệt.',
+    'cv.role': 'QA Manual Tester', 'cv.about': 'Giới thiệu', 'cv.edu': 'Học vấn', 'cv.skills': 'Kỹ năng', 'cv.exp': 'Kinh nghiệm', 'cv.projects': 'Dự án', 'cv.bugs': 'Bug report mẫu', 'cv.web': 'Portfolio',
+    'cv.seo': 'CV online của Nguyễn Hà Công Minh, QA Manual Tester: kỹ năng, kinh nghiệm và dự án. In hoặc lưu PDF ngay trên trình duyệt.',
     // RSS
     'rss.follow': 'Theo dõi qua RSS', 'rss.title': 'RSS',
   },
@@ -198,8 +198,8 @@ export const UI = {
     'qa.r.pass': 'Pass', 'qa.r.issue': 'Issue', 'qa.r.todo': 'Not tested yet', 'qa.f.fixed': 'Fixed', 'qa.f.open': 'Monitoring', 'qa.f.note': 'Noted',
     'qa.ok': 'Pass', 'qa.no': 'Not yet', 'qa.seo.desc': 'Results of testing this portfolio website: Lighthouse scores, browsers tested, an accessibility checklist and the bugs found.',
     'cv.view': 'View CV online', 'cv.print': 'Print / Save as PDF', 'cv.pdf': 'Download PDF file', 'cv.tip': 'Tip: in the print dialog choose "Save as PDF" and turn off "Headers and footers".',
-    'cv.role': 'Manual QA Tester', 'cv.about': 'Profile', 'cv.skills': 'Skills', 'cv.exp': 'Experience', 'cv.projects': 'Projects', 'cv.bugs': 'Sample bug reports', 'cv.web': 'Portfolio',
-    'cv.seo': 'Online CV of Công Minh, Manual QA Tester: skills, experience and projects. Print or save as PDF right in your browser.',
+    'cv.role': 'QA Manual Tester', 'cv.about': 'Profile', 'cv.edu': 'Education', 'cv.skills': 'Skills', 'cv.exp': 'Experience', 'cv.projects': 'Projects', 'cv.bugs': 'Sample bug reports', 'cv.web': 'Portfolio',
+    'cv.seo': 'Online CV of Nguyen Ha Cong Minh, QA Manual Tester: skills, experience and projects. Print or save as PDF right in your browser.',
     'rss.follow': 'Follow via RSS', 'rss.title': 'RSS',
   },
 }

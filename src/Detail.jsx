@@ -152,20 +152,21 @@ function Pagination({ cur, total, tag }) {
 }
 
 /** Danh sách bài sau khi lọc thẻ + tổng số trang (dùng chung cho trang Blog và thẻ SEO) */
-export function blogPages(posts, tag) {
+export function blogPages(posts, tag, perPage = PAGE) {
+  const n = Math.max(1, Number(perPage) || PAGE)
   const list = tag ? posts.filter(p => tagsOf(p).some(t => t.toLowerCase() === tag.toLowerCase())) : posts
-  return { list, total: Math.max(1, Math.ceil(list.length / PAGE)) }
+  return { list, total: Math.max(1, Math.ceil(list.length / n)), perPage: n }
 }
 
-export function BlogList({ posts, tag, pageNo = 1, rss = true }) {
+export function BlogList({ posts, tag, pageNo = 1, rss = true, perPage = PAGE }) {
   const { t, lang } = useT()
   const allTags = useMemo(() => {
     const c = {}; posts.forEach(p => tagsOf(p).forEach(t => { c[t] = (c[t] || 0) + 1 }))
     return Object.entries(c).sort((a, b) => b[1] - a[1])
   }, [posts])
-  const { list, total } = blogPages(posts, tag)
+  const { list, total, perPage: pg } = blogPages(posts, tag, perPage)
   const cur = pageNo, beyond = pageNo > total
-  const shown = beyond ? [] : list.slice((cur - 1) * PAGE, cur * PAGE)
+  const shown = beyond ? [] : list.slice((cur - 1) * pg, cur * pg)
   const chip = active => `rounded-full border px-3.5 py-1.5 text-sm transition ${active ? 'border-purple bg-purple/15 text-white' : 'border-line text-muted hover:text-white'}`
   return (
     <section className="mx-auto w-[min(1180px,100%-32px)] py-12 sm:w-[min(1180px,100%-48px)] sm:py-16">
@@ -185,7 +186,7 @@ export function BlogList({ posts, tag, pageNo = 1, rss = true }) {
         ? <p className="mt-12 rounded-2xl border border-dashed border-line p-10 text-center text-muted">{t('post.none')} {tag ? <>{t('post.noneTag')} <b className="text-white">#{tag}</b></> : ''}.</p>
         : <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{shown.map(po => <BlogCard key={po.id} po={po} />)}</div>}
       {!beyond && <Pagination cur={cur} total={total} tag={tag} />}
-      {total > 1 && !beyond && <p className="mt-4 text-center text-xs text-muted">{t('pg.range', { a: (cur - 1) * PAGE + 1, b: (cur - 1) * PAGE + shown.length, n: list.length })}</p>}
+      {total > 1 && !beyond && <p className="mt-4 text-center text-xs text-muted">{t('pg.range', { a: (cur - 1) * pg + 1, b: (cur - 1) * pg + shown.length, n: list.length })}</p>}
     </section>
   )
 }

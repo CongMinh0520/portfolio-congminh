@@ -13,12 +13,15 @@ export const STATIC = {
   blog: { path: '/blog', title: 'Blog', kind: 'Blog', desc: 'Bài viết về kiểm thử phần mềm, tự động hóa và chất lượng sản phẩm.' },
 }
 
-/** Trang chủ: tiêu đề, mô tả, ảnh chia sẻ lấy từ phần Đầu trang (Admin) */
+/** Trang chủ: tiêu đề, mô tả, ảnh chia sẻ lấy từ phần Đầu trang & Cài đặt SEO (Admin) */
 export function homeMeta(st, socials, origin) {
   const home = homeInfo(st)
-  return { title: `${SITE_NAME} — Manual QA Tester`, ogTitle: home.title || `${SITE_NAME} — Manual QA Tester`, desc: plain(home.lead || st?.footer_tagline || ''), type: 'website',
-    image: `${origin}/api/og?${new URLSearchParams({ home: '1', v: home.v })}`, canonical: origin + '/', locale: home.lang === 'en' ? 'en_US' : 'vi_VN',
-    ld: { '@context': 'https://schema.org', '@type': 'Person', name: SITE_NAME, jobTitle: 'Manual QA Tester', url: origin + '/',
+  const sName = home.siteName || SITE_NAME
+  const role = home.role || 'Manual QA Tester'
+  return { title: `${sName} — ${role}`, ogTitle: home.title || `${sName} — ${role}`, desc: plain(home.seoDesc || home.lead || st?.footer_tagline || ''), type: 'website',
+    siteName: sName, googleVerify: home.googleVerify, noindex: home.noindex,
+    image: home.ogImage || `${origin}/api/og?${new URLSearchParams({ home: '1', v: home.v })}`, canonical: origin + '/', locale: home.lang === 'en' ? 'en_US' : 'vi_VN',
+    ld: { '@context': 'https://schema.org', '@type': 'Person', name: home.ownerName || sName, jobTitle: role, url: origin + '/',
       ...(/^https?:\/\//i.test(home.avatar) ? { image: home.avatar } : {}), ...(socials.length ? { sameAs: socials.map(x => x.url).filter(u => /^https?:\/\//i.test(u)) } : {}) } }
 }
 
@@ -61,7 +64,7 @@ export function renderPage(shell, { meta, status = 200, data }) {
       `<meta property="og:title" content="${esc(meta.ogTitle)}">`,
       meta.desc && `<meta property="og:description" content="${esc(meta.desc)}">`,
       `<meta property="og:url" content="${esc(meta.canonical)}">`,
-      `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
+      `<meta property="og:site_name" content="${esc(meta.siteName || SITE_NAME)}">`,
       `<meta property="og:locale" content="${meta.locale || 'vi_VN'}">`,
       `<meta property="og:image" content="${esc(meta.image)}">`,
       `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
@@ -70,13 +73,14 @@ export function renderPage(shell, { meta, status = 200, data }) {
       meta.desc && `<meta name="twitter:description" content="${esc(meta.desc)}">`,
       `<meta name="twitter:image" content="${esc(meta.image)}">`,
       meta.published && `<meta property="article:published_time" content="${esc(meta.published)}">`,
+      meta.googleVerify && `<meta name="google-site-verification" content="${esc(meta.googleVerify)}">`,
       `<link rel="canonical" href="${esc(meta.canonical)}">`,
       meta.ld && `<script type="application/ld+json" id="seo-ld">${JSON.stringify(meta.ld).replace(/</g, '\\u003c')}</script>`,
     ].filter(Boolean).join('\n')
     html = html.replace(/<\/head>/i, `${tags}\n</head>`)
   }
-  // Trang không tồn tại: báo Google đừng lập chỉ mục (giao diện "Không tìm thấy" do React vẽ)
-  if (status === 404) html = html.replace(/<\/head>/i, '<meta name="robots" content="noindex">\n</head>')
+  // Trang không tồn tại hoặc bật chặn lập chỉ mục toàn trang: báo Google đừng lập chỉ mục
+  if (status === 404 || meta?.noindex) html = html.replace(/<\/head>/i, '<meta name="robots" content="noindex">\n</head>')
   if (data) html = html.replace(/<\/body>/i, `<script id="cm-data" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n</body>`)
   return html
 }

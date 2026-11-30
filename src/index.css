@@ -23,8 +23,8 @@ body { @apply bg-bg text-[#f7f6fb] font-sans antialiased overflow-x-hidden; }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(600px 400px at 85% -5%, #6650ff40, transparent 70%),
-    radial-gradient(500px 400px at 0% 20%, #e94b9e26, transparent 70%);
+    radial-gradient(600px 400px at 85% -5%, color-mix(in srgb, var(--color-purple) 25%, transparent), transparent 70%),
+    radial-gradient(500px 400px at 0% 20%, color-mix(in srgb, var(--color-pink) 15%, transparent), transparent 70%);
 }
 /* ----- Hiệu ứng cuộn ----- */
 .site-nav { transition: background-color .35s ease, box-shadow .35s ease, border-color .35s ease; }

@@ -11,4 +11,5 @@ import cv from './cv.js'
 import push from './push.js'
 import qa from './qa.js'
 import mfa from './mfa.js'
-export default { ...mfa, ...qa, ...push, ...cv, ...backup, ...version, ...stats, ...misc, ...settings, ...look, ...content, ...core }
+import hub from './hub.js'
+export default { ...hub, ...mfa, ...qa, ...push, ...cv, ...backup, ...version, ...stats, ...misc, ...settings, ...look, ...content, ...core }

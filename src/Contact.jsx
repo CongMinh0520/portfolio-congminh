@@ -53,8 +53,10 @@ function Captcha({ onToken, resetKey }) {
   </>
 }
 
-export default function Contact({ settings: s, socials = [] }) {
+export default function Contact({ settings: s, socials = [], site }) {
   const { t } = useT()
+  const sec = site?.sections || {}
+  const showForm = site?.ui?.contact_form !== false
   const [f, setF] = useState({ name: '', email: '', message: '', website: '' })
   const [err, setErr] = useState({}); const [token, setToken] = useState('')
   const [state, setState] = useState('idle'); const [msg, setMsg] = useState(''); const [round, setRound] = useState(0)
@@ -98,11 +100,11 @@ export default function Contact({ settings: s, socials = [] }) {
   )
 
   return (
-    <div className="grid overflow-hidden rounded-3xl border border-line bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+    <div className={`grid overflow-hidden rounded-3xl border border-line bg-card ${showForm ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]' : ''}`}>
       <div className="bg-[radial-gradient(500px_300px_at_0%_0%,#6650ff40,transparent_70%)] p-7 sm:p-10">
         <p className="text-[11px] font-bold tracking-[2px] text-pink">{t('ct.label')}</p>
-        <h2 className="mt-2.5 text-[clamp(26px,3.6vw,40px)] font-bold leading-[1.12] tracking-tight [text-wrap:balance]">{t('ct.title')}</h2>
-        <p className="mt-4 max-w-[420px] leading-relaxed text-muted">{t('ct.text')}</p>
+        <h2 className="mt-2.5 text-[clamp(26px,3.6vw,40px)] font-bold leading-[1.12] tracking-tight [text-wrap:balance]">{sec.contact_title || t('ct.title')}</h2>
+        <p className="mt-4 max-w-[520px] leading-relaxed text-muted">{sec.contact_text || t('ct.text')}</p>
         <ul className="mt-8 space-y-3 text-sm">
           {s.email && <li className="flex items-center gap-3"><span className="grid size-9 flex-none place-items-center rounded-lg bg-white/5">✉️</span><a href={`mailto:${s.email}`} className="inline-flex min-h-6 items-center break-all transition hover:text-pink">{s.email}</a></li>}
           {s.phone && <li className="flex items-center gap-3"><span className="grid size-9 flex-none place-items-center rounded-lg bg-white/5">📞</span><a href={`tel:${tel}`} className="inline-flex min-h-6 items-center transition hover:text-pink">{s.phone}</a></li>}
@@ -115,13 +117,13 @@ export default function Contact({ settings: s, socials = [] }) {
         )}
       </div>
 
-      <div className="border-t border-line p-7 sm:p-10 md:border-l md:border-t-0">
+      {showForm && <div className="border-t border-line p-7 sm:p-10 md:border-l md:border-t-0">
         {state === 'done' ? (
           <div className="grid h-full place-items-center py-10 text-center">
             <div>
               <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#3ddc97]/15 text-2xl text-[#5fe3a9]">✓</span>
               <h3 className="mt-5 text-xl font-semibold">{t('ct.done')}</h3>
-              <p className="mt-2 text-muted">{t('ct.done.text')}</p>
+              <p className="mt-2 text-muted">{sec.contact_done || t('ct.done.text')}</p>
               <button onClick={() => setState('idle')} className="mt-6 rounded-xl border border-line px-5 py-2.5 text-sm font-semibold transition hover:border-purple hover:bg-purple/10">{t('ct.again')}</button>
             </div>
           </div>
@@ -146,7 +148,7 @@ export default function Contact({ settings: s, socials = [] }) {
             </button>
           </form>
         )}
-      </div>
+      </div>}
     </div>
   )
 }
