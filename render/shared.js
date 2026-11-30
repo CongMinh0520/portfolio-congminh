@@ -16,8 +16,10 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 /** Chữ trên trang chủ cho thẻ chia sẻ: tiêu đề, giới thiệu, huy hiệu, ảnh đại diện theo ngôn ngữ mặc định. v = mã đổi khi nội dung đổi (ảnh chia sẻ không bị lưu đệm bản cũ) */
 export function homeInfo(st) {
   const hero = st?.hero && typeof st.hero === 'object' ? st.hero : {}
+  const site = hero.site && typeof hero.site === 'object' ? hero.site : {}
   const lang = st?.lang_default === 'en' ? 'en' : 'vi'
   const en = lang === 'en' && hero.en && typeof hero.en === 'object' ? hero.en : {}
+  const siteEn = lang === 'en' && site.en && typeof site.en === 'object' ? site.en : {}
   const pick = (x, y) => (typeof y === 'string' && y.trim() ? y : x)
   const t = hero.title || {}, et = en.title || {}
   const useEn = lang === 'en' && (et.before || et.highlight || et.after)
@@ -28,9 +30,16 @@ export function homeInfo(st) {
   const badge = pick(hero.badge?.text || 'OPEN TO QA OPPORTUNITIES', en.badge?.text)
   const avatar = hero.avatar?.image || ''
   const initials = hero.avatar?.text || 'CM'
+  const siteName = pick(site.site_name || SITE_NAME, siteEn.site_name)
+  const ownerName = pick(site.owner_name || siteName, siteEn.owner_name)
+  const role = pick(site.role || 'Manual QA Tester', siteEn.role)
+  const seoDesc = pick(site.seo_desc || '', siteEn.seo_desc)
+  const ogImage = /^https?:\/\//i.test(site.og_image || '') ? site.og_image : ''
+  const googleVerify = String(site.google_verify || '').replace(/[<>"'\s]/g, '').slice(0, 120)
+  const noindex = Boolean(site.noindex)
   const title = `${before}${highlight}${after}`.replace(/\s+/g, ' ').trim()
-  let v = 0; for (const ch of title + lead + badge + avatar + initials) v = (v * 31 + ch.charCodeAt(0)) >>> 0
-  return { lang, before, highlight, after, title, lead, badge, avatar, initials, v: v.toString(36) }
+  let v = 0; for (const ch of title + lead + badge + avatar + initials + siteName + role) v = (v * 31 + ch.charCodeAt(0)) >>> 0
+  return { lang, before, highlight, after, title, lead, badge, avatar, initials, siteName, ownerName, role, seoDesc, ogImage, googleVerify, noindex, v: v.toString(36) }
 }
 
 /* Markdown → HTML cho RSS (cùng cú pháp với trang web: src/Detail.jsx). Chữ luôn được escape; link tương đối thành link đầy đủ. */

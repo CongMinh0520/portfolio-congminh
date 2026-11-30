@@ -23,6 +23,8 @@ const fmtDay = d => { const t = new Date(`${String(d).slice(0, 10)}T00:00:00`); 
 import StatsPanel from './StatsAdmin.jsx'
 import VersionAdmin from './VersionAdmin.jsx'
 import BackupAdmin from './BackupAdmin.jsx'
+import SettingsHub, { SETTINGS_TABS } from './SettingsHub.jsx'
+import { mergeSite, applyThemeColors } from './siteConfig.js'
 import { markOwner } from './stats.js'
 import { BrandIcon, BrandLogo, brandOf, useFavicon } from './Brand.jsx'
 import { TR_FIELDS, SETTINGS_TR, CTA_TR } from './i18n.js'
@@ -83,21 +85,51 @@ const SETTINGS_GROUPS = [
 const NAV = [
   ['', [['dashboard', 'Tổng quan', 'grid'], ['messages', 'Tin nhắn', 'mail']]],
   ['NỘI DUNG', [...['posts', 'projects', 'bugs', 'skills', 'jobs'].map(k => [k, SCHEMA[k].label, SCHEMA[k].icon]), ['selftest', 'Trang Kiểm thử web', 'flask']]],
-  ['GIAO DIỆN', [['brand', 'Thương hiệu', 'badge'], ['hero', 'Đầu trang', 'image'], ['layout', 'Bố cục trang chủ', 'eye'], ['cursor', 'Hiệu ứng chuột', 'cursor'], ['season', 'Hiệu ứng theo mùa', 'snow']]],
-  ['THÔNG TIN & LIÊN HỆ', [['settings', 'Thông tin chung', 'sliders'], ...['footer_links', 'socials'].map(k => [k, SCHEMA[k].label, SCHEMA[k].icon])]],
-  ['CÀI ĐẶT', [['notify', 'Thông báo', 'bell'], ['lang', 'Ngôn ngữ', 'globe'], ['autopost', 'Đăng bài tự động', 'link'], ['backup', 'Sao lưu', 'download'], ['version', 'Phiên bản', 'info']]],
+  ['TRANG CHỦ', [['hero', 'Đầu trang', 'image']]],
+  ['HỆ THỐNG', [['hub', 'Cài đặt', 'gear']]],
 ]
-const TITLES = { ...Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l]))), account: 'Tài khoản của tôi' }
-// Mỗi mục Admin có đường dẫn riêng (VD /admin/blog) để tải lại trang hay bấm Back vẫn đúng mục
+// Ánh xạ các mục cài đặt cũ về đúng Tab + Sub-tab trong trung tâm Cài đặt (/admin/cai-dat)
+const LEGACY_TO_HUB = {
+  settings: ['general', 'info'],
+  socials: ['general', 'socials'],
+  footer_links: ['general', 'footer_links'],
+  brand: ['appearance', 'brand'],
+  layout: ['appearance', 'layout'],
+  cursor: ['appearance', 'cursor'],
+  season: ['appearance', 'season'],
+  lang: ['lang', ''],
+  notify: ['integrations', 'notify'],
+  autopost: ['integrations', 'autopost'],
+  backup: ['data', 'backup'],
+  media: ['data', 'media'],
+  account: ['system', 'account'],
+  version: ['system', 'version'],
+}
+const TITLES = {
+  ...Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, l]) => [k, l]))),
+  account: 'Tài khoản của tôi', brand: 'Thương hiệu', notify: 'Thông báo', lang: 'Ngôn ngữ',
+  layout: 'Bố cục trang chủ', cursor: 'Hiệu ứng chuột', season: 'Hiệu ứng theo mùa',
+  footer_links: 'Menu footer', socials: 'Mạng xã hội', settings: 'Thông tin chung',
+  autopost: 'Đăng bài tự động', version: 'Phiên bản', backup: 'Sao lưu',
+}
+// Mỗi mục Admin có đường dẫn riêng (VD /admin/blog); các mục cài đặt gom về /admin/cai-dat?tab=...
 const ADMIN_SLUGS = {
-  dashboard: '', account: 'tai-khoan', brand: 'thuong-hieu', notify: 'thong-bao', messages: 'tin-nhan', lang: 'ngon-ngu', hero: 'dau-trang', layout: 'bo-cuc', cursor: 'hieu-ung-chuot', season: 'hieu-ung-mua',
+  dashboard: '', hub: 'cai-dat', account: 'tai-khoan', brand: 'thuong-hieu', notify: 'thong-bao', messages: 'tin-nhan', lang: 'ngon-ngu', hero: 'dau-trang', layout: 'bo-cuc', cursor: 'hieu-ung-chuot', season: 'hieu-ung-mua',
   projects: 'du-an', skills: 'ky-nang', jobs: 'kinh-nghiem', posts: 'blog', bugs: 'bug-mau', selftest: 'kiem-thu',
   footer_links: 'menu-footer', socials: 'mang-xa-hoi', settings: 'thong-tin-chung', autopost: 'dang-bai-tu-dong', version: 'phien-ban', backup: 'sao-luu',
 }
-const adminPath = k => (ADMIN_SLUGS[k] ? `/admin/${ADMIN_SLUGS[k]}` : '/admin')
-const pageFromPath = p => {
-  const slug = (String(p).split('?')[0].match(/^\/admin\/([^/]+)/) || [])[1]
-  return Object.keys(ADMIN_SLUGS).find(k => ADMIN_SLUGS[k] === slug) || 'dashboard'
+const hubUrl = (tab = 'general', sub = '') => `/admin/cai-dat?tab=${tab}${sub ? `&sub=${sub}` : ''}`
+const adminPath = k => (LEGACY_TO_HUB[k] ? hubUrl(...LEGACY_TO_HUB[k]) : ADMIN_SLUGS[k] ? `/admin/${ADMIN_SLUGS[k]}` : '/admin')
+const routeFromPath = p => {
+  const [pathname, qs = ''] = String(p).split('?')
+  const slug = (pathname.match(/^\/admin\/([^/]+)/) || [])[1]
+  const key = Object.keys(ADMIN_SLUGS).find(k => ADMIN_SLUGS[k] === slug) || 'dashboard'
+  if (LEGACY_TO_HUB[key]) return { page: 'hub', tab: LEGACY_TO_HUB[key][0], sub: LEGACY_TO_HUB[key][1] }
+  if (key === 'hub') {
+    const q = new URLSearchParams(qs)
+    return { page: 'hub', tab: q.get('tab') || 'general', sub: q.get('sub') || '' }
+  }
+  return { page: key, tab: 'general', sub: '' }
 }
 
 // Bản English trước khi lưu: bỏ ô trống, tags thành mảng gọn
@@ -146,6 +178,7 @@ const ICONS = {
   bug: 'M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0z M12 9v9 M8 12H4 M20 12h-4 M8 16l-3 2 M16 16l3 2 M8 8 5 6 M16 8l3-2 M10 5 9 3 M14 5l1-2',
   flask: 'M9 3h6 M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3 M7 15h10',
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9 M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z',
 }
 const Icon = ({ name, className = 'size-[18px]' }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`flex-none ${className}`} aria-hidden="true">
@@ -827,7 +860,7 @@ export default function Admin() {
   // Trình duyệt đã đăng nhập Admin: không đếm lượt xem trang chủ của chính bạn
   useEffect(() => { if (session) markOwner() }, [session])
   useEffect(() => { const h = document.documentElement, old = h.lang; h.lang = adminLang; return () => { h.lang = old } }, [adminLang])
-  const path = usePath(); const page = pageFromPath(path); const [openNew, setOpenNew] = useState(0)
+  const path = usePath(); const { page, tab: hubTab, sub: hubSub } = routeFromPath(path); const [openNew, setOpenNew] = useState(0)
   const [collapsed, setCollapsed] = useState(storage.get('cm-admin-collapsed') === '1')
   const [drawer, setDrawer] = useState(false)
   const [toasts, setToasts] = useState([])
@@ -836,7 +869,7 @@ export default function Admin() {
   const [brand, setBrand] = useState(brandOf())
   // Cấu hình thông báo (âm thanh, thông báo hệ thống, số trên tab); dùng ref để realtime luôn đọc bản mới nhất
   const [notify, setNotify] = useState(notifyOf()); const notifyRef = useRef(notify); notifyRef.current = notify
-  useEffect(() => { loadSettings().then(r => setBrand(brandOf(r))).catch(() => {}) }, [])
+  useEffect(() => { loadSettings().then(r => { setBrand(brandOf(r)); applyThemeColors(mergeSite(r).ui) }).catch(() => {}) }, [])
   useEffect(() => { if (session) loadAdminSettings().then(r => setNotify(notifyOf(r))).catch(() => {}) }, [session])
   useFavicon(brand)
   // Cài Admin lên màn hình chính (cần cho thông báo đẩy trên iPhone) + biểu tượng
@@ -876,10 +909,13 @@ export default function Admin() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setTimeout(() => apply(s)) })
     return () => { seq++; sub.subscription.unsubscribe() }
   }, [])
-  const countOf = (t, r) => setCounts(c => ({
-    ...c, [t]: { total: r.length, hidden: r.filter(x => x.visible === false).length, ...(t === 'posts' ? { waiting: r.filter(x => postStatus(x) === 'review').length } : {}) },
-    ...(t === 'posts' ? { autopost: { waiting: r.filter(x => x.source === 'easyai' && postStatus(x) === 'review').length } } : {}),
-  }))
+  const countOf = (t, r) => setCounts(c => {
+    const waitingAuto = t === 'posts' ? r.filter(x => x.source === 'easyai' && postStatus(x) === 'review').length : undefined
+    return {
+      ...c, [t]: { total: r.length, hidden: r.filter(x => x.visible === false).length, ...(t === 'posts' ? { waiting: r.filter(x => postStatus(x) === 'review').length } : {}) },
+      ...(t === 'posts' ? { autopost: { waiting: waitingAuto }, hub: { waiting: waitingAuto } } : {}),
+    }
+  })
   const refreshCounts = (tables = Object.keys(SCHEMA)) => tables.forEach(t => loadTable(t).then(r => countOf(t, r)).catch(() => {}))
   const refreshMessages = () => loadMessages().then(r => setCounts(c => ({ ...c, messages: { waiting: r.filter(m => isIn(m) && !m.read).length, tip: 'tin nhắn chưa đọc' } }))).catch(() => {})
   useEffect(() => { if (session) { refreshCounts(); refreshMessages() } }, [session])
@@ -910,7 +946,16 @@ export default function Admin() {
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), kind === 'mail' ? 6000 : 2600)
   }
   const [openId, setOpenId] = useState(null); const [openThread, setOpenThread] = useState(null)
-  const go = (k, add, id) => { if (k !== page) navigate(adminPath(k)); setDrawer(false); setOpenNew(add ? Date.now() : 0); setOpenId(id != null ? { id, t: Date.now() } : null) }
+  const go = (k, add, id) => {
+    const target = adminPath(k)
+    if (target !== path) navigate(target)
+    setDrawer(false); setOpenNew(add ? Date.now() : 0); setOpenId(id != null ? { id, t: Date.now() } : null)
+  }
+  const goHub = (tab, sub = '') => {
+    const target = hubUrl(tab, sub)
+    if (target !== path) navigate(target)
+    setDrawer(false)
+  }
 
   // Tìm kiếm mọi thứ: Ctrl+K / ⌘K, hoặc phím / khi không gõ trong ô nào
   const [searchOpen, setSearchOpen] = useState(false)
@@ -940,7 +985,28 @@ export default function Admin() {
     const out = []
     // Trang trong Admin (tìm được cả tên tiếng Việt lẫn English)
     NAV.forEach(([, list]) => list.forEach(([k, l, icon]) => out.push({ id: `page:${k}`, kind: 'page', group: a('Trang'), icon, title: a(l), sub: `/admin${ADMIN_SLUGS[k] ? '/' + ADMIN_SLUGS[k] : ''}`, text: l, quick: true, boost: 1, run: () => go(k) })))
-    out.push({ id: 'page:account', kind: 'page', group: a('Trang'), icon: 'badge', title: a('Tài khoản của tôi'), sub: '/admin/tai-khoan', text: 'Tài khoản của tôi mật khẩu ảnh đại diện', boost: 1, run: () => go('account') })
+    // 8 danh mục trong trung tâm Cài đặt + các khu chức năng mới
+    SETTINGS_TABS.forEach(([tk, tl, ticon, thint]) => out.push({
+      id: `hub:${tk}`, kind: 'page', group: a('Cài đặt'), icon: ticon, title: `${a('Cài đặt')} › ${a(tl)}`,
+      sub: a(thint), text: `${tl} ${thint} ${SYNONYMS[tl] || ''}`, quick: tk === 'seo' || tk === 'cv', boost: 1,
+      run: () => goHub(tk),
+    }))
+    ;[
+      ['seo-name', 'Tên trang & Chức danh SEO', 'globe', 'seo', '', '#seo-site-name', 'seo title tên trang chức danh owner'],
+      ['seo-gsc', 'Google Search Console & Chỉ mục noindex', 'globe', 'seo', '', '#seo-gsc', 'google search console verification noindex'],
+      ['cv-pdf', 'File PDF Tải CV & Tên file tải về', 'doc', 'cv', '', '#cv-pdf-vi-dl', 'cv pdf download tải cv resume'],
+      ['cv-edu', 'Mục Học vấn trên trang /cv khổ A4', 'doc', 'cv', '', '#cv-fullname', 'học vấn education đại học iuh toeic cv a4'],
+      ['ui-theme', 'Bảng màu chủ đạo (Theme Accent)', 'image', 'appearance', 'theme', '', 'theme màu chủ đạo hồng tím xanh cam'],
+      ['ui-float', 'Nút liên hệ nhanh Zalo & Nút lên đầu trang', 'link', 'appearance', 'theme', '#qc-url', 'zalo liên hệ nhanh floating back to top'],
+      ['ui-blog', 'Số bài Blog hiển thị & Tiêu đề các mục', 'list', 'appearance', 'theme', '#sec-skills_title', 'số bài blog phân trang tiêu đề mục'],
+      ['data-media', 'Kho file tải lên (Ảnh & PDF trên Supabase)', 'image', 'data', 'media', '', 'kho ảnh media storage xóa file dung lượng'],
+      ['data-maint', 'Chế độ bảo trì & Quản lý bộ đếm lượt xem', 'sliders', 'data', 'maint', '#maint-title', 'bảo trì maintenance xóa lượt xem page_views'],
+      ['sys-acc', 'Tài khoản của tôi & Xác thực 2 bước (2FA)', 'badge', 'system', 'account', '', 'tài khoản mật khẩu email 2fa totp'],
+      ['sys-ver', 'Kiểm tra sức khỏe hệ thống & Phiên bản', 'info', 'system', 'version', '', 'phiên bản version health check kết nối'],
+    ].forEach(([id, l, icon, tb, sb, sel, kw]) => out.push({
+      id: `hubset:${id}`, kind: 'set', group: a('Cài đặt'), icon, title: a(l), sub: `/admin/cai-dat?tab=${tb}`, text: `${l} ${kw}`,
+      run: () => { goHub(tb, sb); if (sel) focusWhenReady(sel) },
+    }))
     // Thao tác nhanh
     ;[['new-project', 'Thêm dự án', 'plus', () => go('projects', true)], ['new-post', 'Viết bài blog', 'plus', () => go('posts', true)],
       ['new-bug', 'Thêm bug mẫu', 'plus', () => go('bugs', true)], ['new-skill', 'Thêm kỹ năng', 'plus', () => go('skills', true)],
@@ -1023,7 +1089,7 @@ export default function Admin() {
           <Icon name="external" />{!mini && a('Xem trang')}
         </a>
         {/* Bấm ảnh/tên để mở Tài khoản của tôi */}
-        <div className={`flex items-center gap-1 rounded-lg ${page === 'account' ? 'bg-purple/15' : ''}`}>
+        <div className={`flex items-center gap-1 rounded-lg ${page === 'hub' && hubTab === 'system' ? 'bg-purple/15' : ''}`}>
           <button onClick={() => go('account')} title={mini ? a('Tài khoản của tôi') : undefined}
             className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left transition hover:bg-white/5 ${mini ? 'justify-center' : 'px-3'}`}>
             <img src={me.avatar || me.fallback} alt="" className="size-8 flex-none rounded-full object-cover" />
@@ -1055,7 +1121,7 @@ export default function Admin() {
             <Icon name="collapse" className={`size-4 transition ${collapsed ? 'rotate-180' : ''}`} />
           </button>
           <div className="min-w-0">
-            <p className="text-[11px] text-muted">Admin / {a(TITLES[page])}</p>
+            <p className="text-[11px] text-muted">Admin / {a(TITLES[page])}{page === 'hub' ? ` / ${a((SETTINGS_TABS.find(t => t[0] === hubTab) || SETTINGS_TABS[0])[1])}` : ''}</p>
             <div className="flex items-center gap-2">
               <h1 className="truncate text-base font-semibold leading-tight">{a(TITLES[page])}</h1>
               {page === 'messages' && <SetupHelp />}
@@ -1073,6 +1139,14 @@ export default function Admin() {
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
           {page === 'dashboard' && <Dashboard go={go} counts={counts} />}
+          {page === 'hub' && (
+            <SettingsHub
+              tab={hubTab} subTab={hubSub} onPickTab={k => goHub(k)} toast={toast} go={go} session={session} live={live}
+              setBrand={setBrand} setNotify={setNotify} onBackupChanged={() => { refreshCounts(); refreshMessages() }}
+              LayoutForm={LayoutForm} CursorPage={CursorPage} Icon={Icon}
+              renderManager={tbl => <Manager key={tbl} table={tbl} toast={toast} openNew={0} openId={openId} onChanged={refreshCounts} live={live} />}
+            />
+          )}
           {page === 'settings' && <SettingsForm toast={toast} />}
           {page === 'layout' && <LayoutForm toast={toast} />}
           {page === 'selftest' && <SelfTestAdmin toast={toast} />}

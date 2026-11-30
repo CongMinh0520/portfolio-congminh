@@ -21,6 +21,7 @@ import { activeSeason } from './seasonCfg.js'
 import { coverOf } from './autoArt.js'
 import { warmProject } from './prefetch.js'
 import { LangCtx, LANGS, chooseLang, useSiteLang, useT, localizeList, localizeSettings, heroFor } from './i18n.js'
+import { siteFor, useThemeColors, safePdfName } from './siteConfig.js'
 
 const grad = 'bg-gradient-to-r from-pink to-purple'
 const label = 'text-[11px] font-bold tracking-[2px] text-pink'
@@ -178,7 +179,7 @@ function LangSwitch() {
   )
 }
 
-function Navbar({ off, forced, langSwitch, brand }) {
+function Navbar({ off, forced, langSwitch, brand, scrollProgress = true }) {
   const { t } = useT()
   const [open, setOpen] = useState(false)
   const shown = links.filter(([id]) => !off(SECTION_OF[id]))
@@ -196,7 +197,7 @@ function Navbar({ off, forced, langSwitch, brand }) {
   }, [open])
   return (
     <nav className="site-nav sticky top-[env(safe-area-inset-top,0px)] z-50 h-[72px] border-b border-line bg-[#0a0c14]/90">
-      <i aria-hidden className={`scroll-progress pointer-events-none absolute inset-x-0 -bottom-px h-[2px] ${grad}`} />
+      {scrollProgress && <i aria-hidden className={`scroll-progress pointer-events-none absolute inset-x-0 -bottom-px h-[2px] ${grad}`} />}
       <div className="mx-auto flex h-full w-[min(1180px,100%-32px)] items-center justify-between sm:w-[min(1180px,100%-48px)]">
         <a href="#home" className="text-xl font-extrabold tracking-tight"><BrandLogo brand={brand} /></a>
         <div className="ml-auto mr-3 md:order-last md:ml-4 md:mr-0">{langSwitch && <LangSwitch />}</div>
@@ -220,11 +221,11 @@ function Navbar({ off, forced, langSwitch, brand }) {
   )
 }
 
-function Hero({ off, hero: h, cv: cvFile }) {
+function Hero({ off, hero: h, cv: cvFile, cvName = 'CongMinh-CV.pdf' }) {
   const { t } = useT()
   const cv = off('sec_hero_cv') ? '' : cvFile
   return (
-    <header id="home" className="mx-auto flex w-[min(1180px,100%-32px)] flex-col-reverse items-center justify-between gap-14 py-12 text-center sm:w-[min(1180px,100%-48px)] md:min-h-[calc(100svh-72px)] md:flex-row md:gap-16 md:py-[70px] md:text-left">
+    <header id="home" className="mx-auto flex w-[min(1180px,100%-32px)] flex-col-reverse items-center justify-between gap-14 py-12 text-center sm:w-[min(1180px,100%-32px)] sm:w-[min(1180px,100%-48px)] md:min-h-[calc(100svh-72px)] md:flex-row md:gap-16 md:py-[70px] md:text-left">
       <div className="parallax-slow max-w-[620px]">
         {!off('sec_hero_badge') && h.badge.text && <span style={{ animationDelay: '.05s', background: h.badge.bg, color: h.badge.color }} className="hero-in inline-flex items-center gap-2 rounded-md px-3 py-[7px] text-[11px] font-bold tracking-[2px]">
           <i className="ping-dot size-[7px] rounded-full" style={{ background: h.badge.dot }} /> {h.badge.text}
@@ -238,7 +239,7 @@ function Hero({ off, hero: h, cv: cvFile }) {
         {!off('sec_hero_buttons') && (!off('sec_work') || !off('sec_contact') || cv) && <div style={{ animationDelay: '.4s' }} className="hero-in mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
           {!off('sec_work') && <a href="#work" className={`${grad} w-full rounded-xl px-6 py-3.5 text-sm font-semibold shadow-[0_10px_30px_#6650ff55] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_#e94b9e55] sm:w-auto`}>{h.buttons.primary || t('hero.primary')}</a>}
           {!off('sec_contact') && <a href="#contact" className="w-full rounded-xl border border-purple bg-purple/10 px-6 py-3.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:bg-purple/30 sm:w-auto">{h.buttons.secondary || t('hero.secondary')}</a>}
-          {cv && <a href={cv} target="_blank" rel="noopener" download="CongMinh-CV.pdf" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line px-6 py-3.5 text-sm font-semibold text-[#dfe0ea] transition hover:-translate-y-0.5 hover:border-purple/60 hover:text-white sm:w-auto">
+          {cv && <a href={cv} target="_blank" rel="noopener" download={cvName} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line px-6 py-3.5 text-sm font-semibold text-[#dfe0ea] transition hover:-translate-y-0.5 hover:border-purple/60 hover:text-white sm:w-auto">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M5 21h14" /></svg>{t('hero.cv')}
           </a>}
         </div>}
@@ -304,7 +305,7 @@ const FCol = ({ title, children }) => (
   <div><h4 className="mb-4 text-[11px] font-bold tracking-[2px] text-white">{title}</h4>{children}</div>
 )
 
-function Footer({ settings: s, links, socials, off, cv }) {
+function Footer({ settings: s, links, socials, off, cv, cvName = 'CongMinh-CV.pdf' }) {
   const { t, lang } = useT()
   if (off('sec_footer')) return null
   const hasContact = s.email || s.phone || s.address || s.working_hours
@@ -322,7 +323,7 @@ function Footer({ settings: s, links, socials, off, cv }) {
                 <i className="ping-dot size-[7px] rounded-full bg-[#3ddc97]" />{s.availability}
               </span>
             )}
-            {cv && !off('sec_footer_cv') && <a href={cv} target="_blank" rel="noreferrer" download="CongMinh-CV.pdf" className={`${grad} mt-5 block w-fit rounded-xl px-5 py-2.5 text-sm font-semibold`}>{t('foot.cv')}</a>}
+            {cv && !off('sec_footer_cv') && <a href={cv} target="_blank" rel="noreferrer" download={cvName} className={`${grad} mt-5 block w-fit rounded-xl px-5 py-2.5 text-sm font-semibold`}>{t('foot.cv')}</a>}
             {!off('sec_footer_cv_online') && !off('sec_page_cv') && <a href={href('/cv')} className="mt-3 flex min-h-6 w-fit items-center text-sm text-muted transition hover:text-pink">{t('cv.view')} →</a>}
           </div>}
 
@@ -393,6 +394,65 @@ function Site({ path }) {
   return <LangCtx.Provider value={lang}><SiteBody path={path} raw={raw} lang={lang} /></LangCtx.Provider>
 }
 
+function FloatingActions({ ui, lang }) {
+  const [showTop, setShowTop] = useState(false)
+  useEffect(() => {
+    if (ui?.back_to_top === false) return
+    const onScroll = () => setShowTop(scrollY > 420)
+    onScroll()
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => removeEventListener('scroll', onScroll)
+  }, [ui?.back_to_top])
+  const qc = ui?.quick_contact
+  const qcHref = qc?.show && qc?.url ? safeUrl(qc.url).replace(/^#$/, '') : ''
+  const isExt = /^https?:/i.test(qcHref)
+  if (!qcHref && !showTop) return null
+  return (
+    <div className="no-print fixed bottom-5 right-4 z-40 flex flex-col items-end gap-2.5 sm:bottom-6 sm:right-6">
+      {qcHref && (
+        <a href={qcHref} {...(isExt ? { target: '_blank', rel: 'noreferrer' } : {})}
+          className={`${grad} inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold text-white shadow-[0_10px_30px_#00000080] transition hover:-translate-y-0.5`}>
+          <span className="ping-dot size-2 rounded-full bg-white" />
+          <span>{qc.label || (lang === 'en' ? 'Quick contact' : 'Liên hệ nhanh')}</span>
+        </a>
+      )}
+      {ui?.back_to_top !== false && showTop && (
+        <button type="button" onClick={() => smoothScrollTo(0)} aria-label={lang === 'en' ? 'Back to top' : 'Lên đầu trang'} title={lang === 'en' ? 'Back to top' : 'Lên đầu trang'}
+          className="grid size-10 place-items-center rounded-full border border-line bg-[#141728]/90 text-sm text-[#dfe0ea] shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:border-purple hover:text-white">
+          ↑
+        </button>
+      )}
+    </div>
+  )
+}
+
+function MaintenanceScreen({ brand, maint, settings: s, socials }) {
+  const tel = (s.phone || '').replace(/[^\d+]/g, '')
+  return (
+    <main className="grid min-h-screen place-items-center px-4 py-16">
+      <div className="w-full max-w-[540px] rounded-3xl border border-line bg-card p-8 text-center shadow-[0_30px_80px_#00000090] sm:p-10">
+        <div className="mx-auto mb-5 w-fit text-2xl font-extrabold tracking-tight"><BrandLogo brand={brand} /></div>
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#f8d27c]/40 bg-[#f8d27c]/10 px-3 py-1 text-xs font-semibold text-[#f8d27c]">
+          <i className="ping-dot size-2 rounded-full bg-[#f8d27c]" />MAINTENANCE
+        </span>
+        <h1 className="mt-4 text-2xl font-bold sm:text-3xl">{maint.title}</h1>
+        {maint.message && <p className="mt-3 text-sm leading-relaxed text-muted">{maint.message}</p>}
+        {(s.email || s.phone) && (
+          <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm">
+            {s.email && <a href={`mailto:${s.email}`} className={`${grad} rounded-xl px-4 py-2.5 font-semibold text-white`}>{s.email}</a>}
+            {s.phone && <a href={`tel:${tel}`} className="rounded-xl border border-line px-4 py-2.5 font-semibold text-[#dfe0ea] hover:border-purple">{s.phone}</a>}
+          </div>
+        )}
+        {socials.length > 0 && (
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {socials.map(x => <a key={x.id} href={safeUrl(x.url)} target="_blank" rel="noreferrer" className="rounded-full border border-line px-3 py-1 text-xs text-muted hover:text-white">{x.label} ↗</a>)}
+          </div>
+        )}
+      </div>
+    </main>
+  )
+}
+
 function SiteBody({ path, raw, lang }) {
   const { t } = useT()
   const { socials } = raw
@@ -401,14 +461,18 @@ function SiteBody({ path, raw, lang }) {
   const projects = localizeList(raw.projects, 'projects', lang), footer_links = localizeList(raw.footer_links, 'footer_links', lang)
   const bugs = localizeList(raw.bugs || [], 'bugs', lang)
   const settings = localizeSettings(raw.settings, lang)
+  const site = siteFor(raw.settings, lang)
+  useThemeColors(site.ui)
   const hidden = new Set(settings.hidden || [])
   // Mục Bug mẫu tự ẩn (cả link trên menu) khi chưa có bug nào đang hiển thị
   const off = k => !!k && (hidden.has(k) || (k === 'sec_bugs' && !bugs.length))
   // link footer trỏ tới mục đang ẩn (VD #skills) cũng ẩn theo
   const fLinks = footer_links.filter(l => !off(SECTION_OF[(l.href || '').replace(/^\/?#/, '')]))
   const hero = heroFor(settings.hero, lang)
-  // File CV: tải lên ở Admin → Đầu trang (bản English nếu có); link cũ ở Thông tin chung vẫn dùng được
+  // File CV: tải lên ở Admin → Cài đặt / Đầu trang (bản English nếu có); link cũ ở Thông tin chung vẫn dùng được
   const cvUrl = safeUrl((lang === 'en' && hero.cv?.file_en) || hero.cv?.file || settings.cv_url || '').replace(/^#$/, '')
+  const cvName = safePdfName(lang === 'en' ? site.cv.download_name_en : site.cv.download_name, 'CongMinh-CV.pdf')
+  const isOwner = (() => { try { return localStorage.getItem('cm-no-track') === '1' } catch { return false } })()
 
   // Trang hiện tại: / (trang chủ), /blog, /blog/ten-bai-12, /du-an/ten-du-an-3
   const [pathname, query = ''] = path.split('?')
@@ -425,11 +489,11 @@ function SiteBody({ path, raw, lang }) {
   const blogPosts = off('sec_blog') ? [] : posts
   const post = page === 'post' ? blogPosts.find(p => p.id === id) : null
   // SEO trang Blog: mỗi trang có link riêng, tiêu đề + mô tả có số trang, liên kết trang trước/sau
-  const { total: blogTotal, list: blogList } = blogPages(blogPosts, tag)
+  const { total: blogTotal, list: blogList } = blogPages(blogPosts, tag, site.ui.blog_per_page)
   const pgLabel = pageNo > 1 ? ` — ${t('pg.page')} ${pageNo}` : ''
   const blogSeo = {
     title: `${tag ? `Blog #${tag}` : 'Blog'}${pgLabel}`, kind: 'Blog', description: t('seo.blog') + pgLabel.replace(' — ', ' '), path: blogPath(tag, pageNo),
-    prev: pageNo > 1 && pageNo <= blogTotal ? blogPath(tag, pageNo - 1) : '', next: pageNo < blogTotal ? blogPath(tag, pageNo + 1) : '', noindex: pageNo > blogTotal || (!!tag && !blogList.length),
+    prev: pageNo > 1 && pageNo <= blogTotal ? blogPath(tag, pageNo - 1) : '', next: pageNo < blogTotal ? blogPath(tag, pageNo + 1) : '', noindex: site.noindex || pageNo > blogTotal || (!!tag && !blogList.length),
   }
   const proj = page === 'project' ? (off('sec_work') ? [] : projects).find(p => p.id === id) : null
   const shownBugs = off('sec_bugs') ? [] : bugs
@@ -447,15 +511,16 @@ function SiteBody({ path, raw, lang }) {
   }, [post?.id, post?.slug, post?.title, proj?.id, proj?.title, bug?.id, bug?.title])
 
   // kind: chữ nhỏ trên ảnh chia sẻ tự tạo (/api/og), khớp với api/page.js
-  useSeo({ lang, ...(missing ? { title: t('nf.title'), description: t('nf.lead'), path: pathname, noindex: true }
-    : page === 'post' && post ? { title: post.title, description: post.excerpt, image: post.image, kind: 'Blog', type: 'article', published: post.published_at, path: postPath(post), canonical: post.canonical_source && /^https?:\/\//i.test(post.url || '') ? post.url : '' }
-    : page === 'project' && proj ? { title: proj.title, description: proj.description, image: proj.image, kind: proj.category || 'Dự án', path: projectPath(proj) }
-    : page === 'bug' && bug ? { title: bug.title, description: [bug.product, bug.actual].filter(Boolean).join(' — ').replace(/[*#>`]/g, ''), kind: 'Bug report', path: bugPath(bug) }
-    : page === 'selftest' ? { title: t('qa.title'), description: t('qa.seo.desc'), kind: 'QA', path: '/kiem-thu' }
-    : page === 'cv' ? { title: 'CV', description: t('cv.seo'), image: hero.avatar.image, kind: 'Manual QA Tester', path: '/cv' }
+  const seoBase = { lang, siteName: site.site_name, ownerName: site.owner_name, roleTitle: site.role, googleVerify: site.google_verify }
+  useSeo({ ...seoBase, ...(missing ? { title: t('nf.title'), description: t('nf.lead'), path: pathname, noindex: true }
+    : page === 'post' && post ? { title: post.title, description: post.excerpt, image: post.image, kind: 'Blog', type: 'article', published: post.published_at, path: postPath(post), canonical: post.canonical_source && /^https?:\/\//i.test(post.url || '') ? post.url : '', noindex: site.noindex }
+    : page === 'project' && proj ? { title: proj.title, description: proj.description, image: proj.image, kind: proj.category || 'Dự án', path: projectPath(proj), noindex: site.noindex }
+    : page === 'bug' && bug ? { title: bug.title, description: [bug.product, bug.actual].filter(Boolean).join(' — ').replace(/[*#>`]/g, ''), kind: 'Bug report', path: bugPath(bug), noindex: site.noindex }
+    : page === 'selftest' ? { title: t('qa.title'), description: t('qa.seo.desc'), kind: 'QA', path: '/kiem-thu', noindex: site.noindex }
+    : page === 'cv' ? { title: 'CV', description: t('cv.seo'), image: hero.avatar.image, kind: site.cv.role || site.role, path: '/cv', noindex: site.noindex }
     : page === 'blog' ? blogSeo
-    // Trang chủ: luôn dùng ảnh chia sẻ tự tạo /api/og?home=1 như phía server
-    : { description: hero.lead, path: '/' }) })
+    // Trang chủ: ưu tiên ảnh chia sẻ tùy chỉnh (nếu có), còn lại dùng /api/og?home=1
+    : { description: site.seo_desc || hero.lead, image: site.og_image, path: '/', noindex: site.noindex }) })
 
   // Đổi trang thì lên đầu; về trang chủ kèm #muc thì nhảy tới đúng mục
   useEffect(() => {
@@ -494,19 +559,29 @@ function SiteBody({ path, raw, lang }) {
   }, [page])
   useScrollVars([path, lang])
 
+  if (site.maintenance.enabled && !isOwner) {
+    return <MaintenanceScreen brand={brandOf(settings)} maint={site.maintenance} settings={settings} socials={socials} />
+  }
+
   if (page === 'cv') return (
     <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
-      <CvPage hero={hero} settings={settings} socials={socials} skills={skills} jobs={jobs} projects={off('sec_work') ? [] : projects} bugs={shownBugs} cv={cvUrl} />
+      <CvPage hero={hero} settings={settings} site={site} socials={socials} skills={skills} jobs={jobs} projects={off('sec_work') ? [] : projects} bugs={shownBugs} cv={cvUrl} />
     </Suspense>
   )
+  const sec = site.sections
   return (
     <>
       <a href="#noi-dung" className="sr-only z-[60] rounded-lg bg-white px-4 py-2 font-semibold text-[#161525] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{t('skip')}</a>
-      <Navbar key={page} brand={brandOf(settings)} langSwitch={settings.lang_switch !== false} off={off} forced={missing || page === 'selftest' ? 'none' : page === 'post' || page === 'blog' ? 'blog' : page === 'project' ? 'work' : page === 'bug' ? 'bugs' : null} />
+      {site.maintenance.enabled && isOwner && (
+        <a href="/admin/cai-dat?tab=data" className="no-print block bg-[#f8d27c] px-4 py-1.5 text-center text-xs font-bold text-[#161525] hover:brightness-105">
+          ⚠ Đang bật Chế độ bảo trì (khách ngoài không thấy trang thật — bấm để tắt trong Cài đặt)
+        </a>
+      )}
+      <Navbar key={page} brand={brandOf(settings)} langSwitch={settings.lang_switch !== false} scrollProgress={site.ui.scroll_progress !== false} off={off} forced={missing || page === 'selftest' ? 'none' : page === 'post' || page === 'blog' ? 'blog' : page === 'project' ? 'work' : page === 'bug' ? 'bugs' : null} />
       {page !== 'home' ? (
         <main id="noi-dung">
           {missing && <NotFoundPage what={page === 'post' ? t('post.notfound') : page === 'project' ? t('proj.notfound') : page === 'bug' ? t('bugs.notfound') : ''} path={pathname} posts={blogPosts} />}
-          {page === 'blog' && <BlogList posts={blogPosts} tag={tag} pageNo={pageNo} rss={!off('sec_blog_rss')} />}
+          {page === 'blog' && <BlogList posts={blogPosts} tag={tag} pageNo={pageNo} rss={!off('sec_blog_rss')} perPage={site.ui.blog_per_page} />}
           {page === 'post' && post && <PostDetail id={id} posts={blogPosts} cta={hero.post_cta} />}
           {page === 'project' && proj && <ProjectDetail id={id} projects={off('sec_work') ? [] : projects} />}
           {page === 'bug' && bug && <BugDetail id={id} bugs={shownBugs} selfTest={!off('sec_selftest_line') && !off('sec_page_selftest')} />}
@@ -514,10 +589,10 @@ function SiteBody({ path, raw, lang }) {
         </main>
       ) : (
       <main id="noi-dung" className="overflow-x-clip">
-        <Hero off={off} hero={hero} cv={cvUrl} />
+        <Hero off={off} hero={hero} cv={cvUrl} cvName={cvName} />
         {!off('sec_marquee') && <Marquee hero={hero} />}
 
-        {!off('sec_skills') && <Section id="skills" lab={t('skills.label')} title={t('skills.title')} intro={t('skills.intro')}>
+        {!off('sec_skills') && <Section id="skills" lab={t('skills.label')} title={sec.skills_title || t('skills.title')} intro={sec.skills_intro || t('skills.intro')}>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {skills.map((s, i) => (
               <Reveal key={s.id ?? s.title} delay={i * 80}>
@@ -534,7 +609,7 @@ function SiteBody({ path, raw, lang }) {
           </div>
         </Section>}
 
-        {!off('sec_experience') && <Section id="experience" lab={t('exp.label')} title={t('exp.title')}>
+        {!off('sec_experience') && <Section id="experience" lab={t('exp.label')} title={sec.exp_title || t('exp.title')} intro={sec.exp_intro || ''}>
           <div data-draw className="relative mt-10">
             <i aria-hidden className="absolute inset-y-0 left-0 w-px bg-line" />
             <i aria-hidden className={`draw-line absolute inset-y-0 left-0 w-px bg-gradient-to-b from-pink to-purple`} />
@@ -550,7 +625,7 @@ function SiteBody({ path, raw, lang }) {
           </div>
         </Section>}
 
-        {!off('sec_work') && <Section id="work" lab={t('work.label')} title={t('work.title')}>
+        {!off('sec_work') && <Section id="work" lab={t('work.label')} title={sec.work_title || t('work.title')} intro={sec.work_intro || ''}>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {projects.map((p, i) => { const cover = coverOf(p, 'project'); return (
               <Reveal key={p.id} delay={(i % 2) * 80}>
@@ -569,16 +644,16 @@ function SiteBody({ path, raw, lang }) {
           {off('sec_bugs') && <SelfTestLine off={off} />}
         </Section>}
 
-        {!off('sec_bugs') && <Section id="bugs" lab={t('bugs.label')} title={t('bugs.title')} intro={t('bugs.intro')}>
+        {!off('sec_bugs') && <Section id="bugs" lab={t('bugs.label')} title={sec.bugs_title || t('bugs.title')} intro={sec.bugs_intro || t('bugs.intro')}>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {bugs.map((b, i) => <Reveal key={b.id} delay={(i % 3) * 80}><BugCard b={b} /></Reveal>)}
           </div>
           <SelfTestLine off={off} />
         </Section>}
 
-        {!off('sec_blog') && <Section id="blog" lab={t('blog.label')} title={t('blog.title')}>
+        {!off('sec_blog') && <Section id="blog" lab={t('blog.label')} title={sec.blog_title || t('blog.title')} intro={sec.blog_intro || ''}>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {posts.slice(0, 3).map((po, i) => (
+            {posts.slice(0, site.ui.blog_home_count).map((po, i) => (
               <Reveal key={po.id} delay={i * 80}><BlogCard po={po} /></Reveal>
             ))}
           </div>
@@ -591,12 +666,13 @@ function SiteBody({ path, raw, lang }) {
 
         {!off('sec_contact') && <section id="contact" className="pb-[clamp(64px,10vw,110px)]">
           <div className="mx-auto w-[min(1180px,100%-32px)] sm:w-[min(1180px,100%-48px)]">
-            <Reveal><Contact settings={settings} socials={socials} /></Reveal>
+            <Reveal><Contact settings={settings} socials={socials} site={site} /></Reveal>
           </div>
         </section>}
       </main>
       )}
-      <Footer settings={settings} links={fLinks} socials={socials} off={off} cv={cvUrl} />
+      <Footer settings={settings} links={fLinks} socials={socials} off={off} cv={cvUrl} cvName={cvName} />
+      <FloatingActions ui={site.ui} lang={lang} />
       {(cursorOn(settings.cursor_effect) || (activeSeason(hero.season) && !calm())) && <Late>
         {cursorOn(settings.cursor_effect) && <CursorFX effect={settings.cursor_effect} />}
         {activeSeason(hero.season) && <SeasonFX effect={activeSeason(hero.season)} amount={hero.season.amount} />}

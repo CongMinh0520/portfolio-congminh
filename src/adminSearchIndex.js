@@ -61,4 +61,13 @@ export const SYNONYMS = {
   'Điểm Lighthouse': 'lighthouse performance hiệu năng điểm',
   'Trình duyệt và thiết bị đã test': 'browser device chrome safari',
   'Checklist trợ năng và chất lượng': 'accessibility a11y checklist',
+  // Trung tâm Cài đặt mới
+  'Chung & Liên hệ': 'general contact email phone footer socials thông tin chung',
+  'SEO & Danh tính': 'seo google title meta description og image noindex search console tên trang chức danh',
+  'CV & Hồ sơ PDF': 'cv resume pdf a4 download học vấn education iuh toeic tải cv',
+  'Giao diện & Hiệu ứng': 'theme màu chủ đạo accent dark bố cục con trỏ hiệu ứng mùa nút nổi zalo back to top',
+  'Ngôn ngữ & Dịch': 'language english tiếng việt dịch tự động mymemory',
+  'Thông báo & Tích hợp': 'notification email resend push easy ai xuất bản vercel deploy',
+  'Dữ liệu & Bảo trì': 'backup sao lưu khôi phục kho ảnh media storage xóa lượt xem maintenance bảo trì',
+  'Tài khoản & Hệ thống': 'account password mật khẩu 2fa mfa phiên bản version health check',
 }
