@@ -3,6 +3,8 @@ const fields = [
   ['steps', /^(?:Các bước thực hiện|Test steps):\s*/i],
   ['expected', /^(?:Kết quả mong đợi|Expected result):\s*/i],
   ['data', /^(?:Dữ liệu kiểm thử|Test data):\s*/i],
+  ['status', /^(?:Trạng thái|Status):\s*/i],
+  ['evidence', /^(?:Video \/ Ảnh|Video \/ Image):\s*/i],
 ]
 
 // Read the report stored in Admin. Return null for ordinary project content.
@@ -30,7 +32,7 @@ export function parseProjectReport(content) {
     if (test) {
       if (ids.has(test[1]) || test[2] !== group.id) return null
       ids.add(test[1])
-      entry = { id: test[1], priority: test[3], risk: test[4], title: [], precondition: [], steps: [], expected: [], data: [] }
+      entry = { id: test[1], priority: test[3], risk: test[4], title: [], precondition: [], steps: [], expected: [], data: [], status: [], evidence: [] }
       group.cases.push(entry)
       field = 'title'
       continue
@@ -43,5 +45,11 @@ export function parseProjectReport(content) {
   }
 
   if (!ids.size || modules.some(module => !module.cases.length || module.cases.some(test => !test.title.length || !test.steps.length || !test.expected.length))) return null
+  for (const module of modules) {
+    for (const test of module.cases) {
+      const status = test.status.join(' ').toLowerCase()
+      test.status = status === 'true' ? 'True' : status === 'fail' ? 'Fail' : ''
+    }
+  }
   return { modules, count: ids.size }
 }
