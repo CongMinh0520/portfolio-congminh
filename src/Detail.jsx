@@ -3,6 +3,8 @@ import { coverOf } from './autoArt.js'
 import { href, safeUrl, postPath, projectPath, tagPath, blogPath, slugify } from './router.js'
 import { useT } from './i18n.js'
 import { warmPost } from './prefetch.js'
+import ProjectReport from './ProjectReport.jsx'
+import { parseProjectReport } from './projectReport.js'
 
 const grad = 'bg-gradient-to-r from-pink to-purple'
 const wrap = 'mx-auto w-[min(760px,100%-32px)] sm:w-[min(760px,100%-48px)]'
@@ -347,9 +349,10 @@ export function PostDetail({ id, posts, cta }) {
 }
 
 export function ProjectDetail({ id, projects }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const index = projects.findIndex(p => String(p.id) === String(id)), p = projects[index]
   if (!p) return <NotFound label={t('proj.notfound')} />
+  const report = parseProjectReport(p.content)
   const tools = Array.isArray(p.tools) ? p.tools : []
   const facts = [[t('proj.role'), p.role], [t('proj.time'), p.duration], [t('proj.cat'), p.category]].filter(([, v]) => v)
   return (
@@ -374,7 +377,10 @@ export function ProjectDetail({ id, projects }) {
             )}
           </dl>
         )}
-        <div className="mt-10">{p.content ? <Markdown text={p.content} /> : <p className="text-muted">{t('proj.empty')}</p>}</div>
+        {!report && <div className="mt-10">{p.content ? <Markdown text={p.content} /> : <p className="text-muted">{t('proj.empty')}</p>}</div>}
+      </div>
+      {report && <ProjectReport key={`${p.id}-${lang}`} report={report} lang={lang} />}
+      <div className={wrap}>
         {p.link && <a href={safeUrl(p.link)} target="_blank" rel="noreferrer" className={`${grad} mt-10 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold`}>{t('proj.link')}</a>}
         <Pager list={projects} index={index} path={projectPath} label={t('proj.unit')} />
       </div>
