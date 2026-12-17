@@ -48,7 +48,8 @@ export function parseProjectReport(content) {
   for (const module of modules) {
     for (const test of module.cases) {
       const status = test.status.join(' ').toLowerCase()
-      test.status = status === 'true' ? 'True' : status === 'fail' ? 'Fail' : ''
+      // Accept the original "True" entries already saved in Admin.
+      test.status = status === 'pass' || status === 'true' ? 'Pass' : status === 'fail' ? 'Fail' : ''
     }
   }
   return { modules, count: ids.size }
