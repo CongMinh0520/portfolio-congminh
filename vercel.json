@@ -76,66 +76,38 @@
       ]
     }
   ],
+  "redirects": [
+    {"source": "/", "has": [{"type": "query", "key": "lang", "value": "vi"}], "destination": "/vi", "permanent": false},
+    {"source": "/", "destination": "/en", "permanent": true},
+    {"source": "/blog/:slug", "has": [{"type": "query", "key": "lang", "value": "vi"}], "destination": "/vi/blog/:slug", "permanent": false},
+    {"source": "/blog/:slug", "destination": "/en/blog/:slug", "permanent": true},
+    {"source": "/du-an/:slug", "has": [{"type": "query", "key": "lang", "value": "vi"}], "destination": "/vi/du-an/:slug", "permanent": false},
+    {"source": "/du-an/:slug", "destination": "/en/du-an/:slug", "permanent": true},
+    {"source": "/blog", "has": [{"type": "query", "key": "lang", "value": "vi"}], "destination": "/vi/blog", "permanent": false},
+    {"source": "/blog", "destination": "/en/blog", "permanent": true},
+    {"source": "/cv", "has": [{"type": "query", "key": "lang", "value": "vi"}], "destination": "/vi/cv", "permanent": false},
+    {"source": "/cv", "destination": "/en/cv", "permanent": true},
+    {"source": "/kiem-thu", "has": [{"type": "query", "key": "lang", "value": "vi"}], "destination": "/vi/kiem-thu", "permanent": false},
+    {"source": "/kiem-thu", "destination": "/en/kiem-thu", "permanent": true},
+    {"source": "/bug/:slug", "has": [{"type": "query", "key": "lang", "value": "vi"}], "destination": "/vi/bug/:slug", "permanent": false},
+    {"source": "/bug/:slug", "destination": "/en/bug/:slug", "permanent": true},
+    {"source": "/index.html", "has": [{"type": "query", "key": "lang", "value": "vi"}], "destination": "/vi", "permanent": false},
+    {"source": "/index.html", "destination": "/en", "permanent": true}
+  ],
   "rewrites": [
-    {
-      "source": "/",
-      "destination": "/api/page?type=home"
-    },
-    {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
-    },
-    {
-      "source": "/robots.txt",
-      "destination": "/api/robots"
-    },
-    {
-      "source": "/blog/:slug",
-      "destination": "/api/page?type=post&slug=:slug"
-    },
-    {
-      "source": "/du-an/:slug",
-      "destination": "/api/page?type=project&slug=:slug"
-    },
-    {
-      "source": "/blog",
-      "destination": "/api/page?type=static&page=blog"
-    },
-    {
-      "source": "/cv",
-      "destination": "/api/page?type=static&page=cv"
-    },
-    {
-      "source": "/kiem-thu",
-      "destination": "/api/page?type=static&page=kiem-thu"
-    },
-    {
-      "source": "/bug/:slug",
-      "destination": "/api/page?type=bug&slug=:slug"
-    },
-    {
-      "source": "/rss.xml",
-      "destination": "/api/rss"
-    },
-    {
-      "source": "/rss-en.xml",
-      "destination": "/api/rss?lang=en"
-    },
-    {
-      "source": "/index.html",
-      "destination": "/api/page?type=home"
-    },
-    {
-      "source": "/admin",
-      "destination": "/app"
-    },
-    {
-      "source": "/admin/:path*",
-      "destination": "/app"
-    },
-    {
-      "source": "/((?!assets/|api/).*)",
-      "destination": "/api/page?type=notfound"
-    }
+    {"source": "/:locale(en|vi)", "destination": "/api/page?type=home&locale=:locale"},
+    {"source": "/:locale(en|vi)/blog/:slug", "destination": "/api/page?type=post&slug=:slug&locale=:locale"},
+    {"source": "/:locale(en|vi)/du-an/:slug", "destination": "/api/page?type=project&slug=:slug&locale=:locale"},
+    {"source": "/:locale(en|vi)/blog", "destination": "/api/page?type=static&page=blog&locale=:locale"},
+    {"source": "/:locale(en|vi)/cv", "destination": "/api/page?type=static&page=cv&locale=:locale"},
+    {"source": "/:locale(en|vi)/kiem-thu", "destination": "/api/page?type=static&page=kiem-thu&locale=:locale"},
+    {"source": "/:locale(en|vi)/bug/:slug", "destination": "/api/page?type=bug&slug=:slug&locale=:locale"},
+    {"source": "/sitemap.xml", "destination": "/api/sitemap"},
+    {"source": "/robots.txt", "destination": "/api/robots"},
+    {"source": "/rss.xml", "destination": "/api/rss"},
+    {"source": "/rss-en.xml", "destination": "/api/rss?lang=en"},
+    {"source": "/admin", "destination": "/app"},
+    {"source": "/admin/:path*", "destination": "/app"},
+    {"source": "/((?!assets/|api/).*)", "destination": "/api/page?type=notfound"}
   ]
 }

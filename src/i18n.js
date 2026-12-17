@@ -4,17 +4,25 @@
 //   Ô nào chưa có bản English thì hiện bản Tiếng Việt.
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import { mergeHero } from './HeroVisual.jsx'
+import { HASH, navigate } from './router.js'
+import { DEFAULT_LOCALE, localePath } from '../locale.js'
 
 export const LANGS = [['vi', 'Tiếng Việt', 'VI'], ['en', 'English', 'EN']]
 
 /* ---------- Ngôn ngữ khách đã chọn (lưu trong trình duyệt của khách) ---------- */
 const KEY = 'cm-lang'
 // Link có ?lang=en (VD từ RSS tiếng Anh) mở đúng ngôn ngữ đó
-const fromUrl = (() => { try { const q = new URLSearchParams(location.search).get('lang'); return q === 'vi' || q === 'en' ? q : null } catch { return null } })()
-if (fromUrl) try { localStorage.setItem(KEY, fromUrl) } catch { /* chặn lưu: vẫn dùng trong phiên này */ }
-let choice = fromUrl || (() => { try { const v = localStorage.getItem(KEY); return v === 'vi' || v === 'en' ? v : null } catch { return null } })()
+const fromUrl = HASH ? new URLSearchParams(location.search).get('lang') : null
+if (fromUrl === 'vi' || fromUrl === 'en') try { localStorage.setItem(KEY, fromUrl) } catch { /* chặn lưu: vẫn dùng trong phiên này */ }
+let choice = HASH ? (() => { try { const v = localStorage.getItem(KEY); return v === 'vi' || v === 'en' ? v : null } catch { return null } })() : null
 const subs = new Set()
 export function chooseLang(l) {
+  if (!HASH) {
+    const url = new URL(location.href)
+    url.searchParams.delete('lang')
+    navigate(localePath(l, url.pathname + url.search + url.hash))
+    return
+  }
   choice = l
   try { localStorage.setItem(KEY, l) } catch { /* trình duyệt chặn lưu: vẫn đổi trong phiên này */ }
   subs.forEach(f => f())
@@ -22,10 +30,10 @@ export function chooseLang(l) {
 const useChoice = () => useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb) }, () => choice)
 
 /** Ngôn ngữ đang hiển thị: khách chọn (nếu Admin bật nút đổi) hoặc ngôn ngữ mặc định */
-export function useSiteLang(settings = {}) {
+export function useSiteLang(settings = {}, routeLang) {
   const c = useChoice()
   const def = settings.lang_default === 'en' ? 'en' : 'vi'
-  return settings.lang_switch !== false && c ? c : def
+  return HASH ? (settings.lang_switch !== false && c ? c : def) : routeLang || DEFAULT_LOCALE
 }
 
 export const LangCtx = createContext('vi')
@@ -101,7 +109,7 @@ export const UI = {
   vi: {
     'nav.home': 'Trang chủ', 'nav.skills': 'Kỹ năng', 'nav.experience': 'Kinh nghiệm', 'nav.work': 'Dự án', 'nav.blog': 'Blog', 'nav.contact': 'Liên hệ',
     'nav.open': 'Mở menu', 'nav.close': 'Đóng menu', 'nav.lang': 'Đổi ngôn ngữ', skip: 'Bỏ qua, tới nội dung chính',
-    'hero.primary': 'Xem dự án', 'hero.secondary': 'Liên hệ', 'hero.cv': 'Tải CV',
+    'hero.primary': 'Xem kinh nghiệm', 'hero.secondary': 'Liên hệ', 'hero.cv': 'Tải CV',
     'skills.label': 'KỸ NĂNG', 'skills.title': 'Bộ kỹ năng kiểm thử', 'skills.intro': 'Từ đọc hiểu yêu cầu, viết test case đến báo bug và kiểm tra lại sau khi sửa.',
     'exp.label': 'KINH NGHIỆM', 'exp.title': 'Kinh nghiệm làm việc',
     'work.label': 'DỰ ÁN', 'work.title': 'Dự án đã tham gia', 'work.more': 'Xem chi tiết', 'cursor.view': 'XEM', 'cursor.read': 'ĐỌC',
@@ -156,7 +164,7 @@ export const UI = {
   en: {
     'nav.home': 'Home', 'nav.skills': 'Skills', 'nav.experience': 'Experience', 'nav.work': 'Work', 'nav.blog': 'Blog', 'nav.contact': 'Contact',
     'nav.open': 'Open menu', 'nav.close': 'Close menu', 'nav.lang': 'Change language', skip: 'Skip to main content',
-    'hero.primary': 'View projects', 'hero.secondary': 'Contact', 'hero.cv': 'Download CV',
+    'hero.primary': 'View experience', 'hero.secondary': 'Contact', 'hero.cv': 'Download CV',
     'skills.label': 'SKILLS', 'skills.title': 'Testing skill set', 'skills.intro': 'From understanding requirements and writing test cases to reporting bugs and retesting fixes.',
     'exp.label': 'EXPERIENCE', 'exp.title': 'Work experience',
     'work.label': 'WORK', 'work.title': 'Projects I have worked on', 'work.more': 'View details', 'cursor.view': 'VIEW', 'cursor.read': 'READ',

@@ -1,6 +1,31 @@
 // Thẻ SEO / chia sẻ cho từng loại trang và chèn chúng vào khung HTML (dist/app.html).
 // Hàm thuần: nhận dữ liệu đã tải sẵn, trả meta hoặc chuỗi HTML.
 import { SITE_NAME, esc, homeInfo, postPath, projectPath, bugPath } from './shared.js'
+import { DEFAULT_LOCALE, LOCALES, localePath } from '../locale.js'
+
+export function localizedMeta(build, row, origin, lang, keys) {
+  const translated = { ...row }
+  if (lang === 'en') for (const key of keys) {
+    if (typeof row.en?.[key] === 'string' && row.en[key].trim()) translated[key] = row.en[key]
+  }
+  // The translated headline must not change the permalink.
+  const meta = build(translated, origin)
+  const original = build(row, origin)
+  if (original.canonical.startsWith(origin + '/') && !(row.canonical_source && original.canonical === row.url)) {
+    Object.assign(meta, pageUrls(origin, original.canonical.slice(origin.length), lang))
+    if (meta.ld) meta.ld.mainEntityOfPage = meta.canonical
+  } else {
+    meta.lang = lang
+    meta.locale = localeOf(lang)
+  }
+  return meta
+}
+
+const localeOf = lang => lang === 'en' ? 'en_US' : 'vi_VN'
+const pageUrls = (origin, path, lang) => ({
+  lang, locale: localeOf(lang), canonical: origin + localePath(lang, path),
+  alternates: LOCALES.map(code => [code, origin + localePath(code, path)]),
+})
 
 export const plain = (s, n = 160) => { const t = String(s || '').replace(/[#*_`>\[\]()!]/g, '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t }
 const ogImage = (origin, img, title, kind, date) => /^https?:\/\//i.test(img || '') ? img
@@ -14,14 +39,15 @@ export const STATIC = {
 }
 
 /** Trang chủ: tiêu đề, mô tả, ảnh chia sẻ lấy từ phần Đầu trang & Cài đặt SEO (Admin) */
-export function homeMeta(st, socials, origin) {
-  const home = homeInfo(st)
+export function homeMeta(st, socials, origin, lang = DEFAULT_LOCALE) {
+  const home = homeInfo(st, lang)
   const sName = home.siteName || SITE_NAME
   const role = home.role || 'Manual QA Tester'
   return { title: `${sName} — ${role}`, ogTitle: home.title || `${sName} — ${role}`, desc: plain(home.seoDesc || home.lead || st?.footer_tagline || ''), type: 'website',
     siteName: sName, googleVerify: home.googleVerify, noindex: home.noindex,
-    image: home.ogImage || `${origin}/api/og?${new URLSearchParams({ home: '1', v: home.v })}`, canonical: origin + '/', locale: home.lang === 'en' ? 'en_US' : 'vi_VN',
-    ld: { '@context': 'https://schema.org', '@type': 'Person', name: home.ownerName || sName, jobTitle: role, url: origin + '/',
+    ...pageUrls(origin, '/', lang),
+    image: home.ogImage || `${origin}/api/og?${new URLSearchParams({ home: '1', lang, v: home.v })}`,
+    ld: { '@context': 'https://schema.org', '@type': 'Person', name: home.ownerName || sName, jobTitle: role, url: origin + localePath(lang),
       ...(/^https?:\/\//i.test(home.avatar) ? { image: home.avatar } : {}), ...(socials.length ? { sameAs: socials.map(x => x.url).filter(u => /^https?:\/\//i.test(u)) } : {}) } }
 }
 
@@ -39,21 +65,28 @@ export const bugMeta = (b, origin) =>
   ({ title: `${b.title} — ${SITE_NAME}`, ogTitle: b.title, desc: plain([b.product, b.actual].filter(Boolean).join(' — ')), type: 'article', image: ogImage(origin, b.image, b.title, 'Bug report'), canonical: origin + bugPath(b) })
 
 /** /cv, /kiem-thu, /blog (có thể kèm ?the=…&trang=…). settings dùng lấy ảnh đại diện cho /cv */
-export function staticMeta(page, { tag = '', n = 1, settings } = {}, origin) {
-  const sp = STATIC[page]
+const STATIC_EN = {
+  cv: { desc: 'Cong Minh’s online CV, including QA skills, work experience, and projects. Print or save as PDF.' },
+  'kiem-thu': { title: 'How I tested this website', desc: 'Portfolio QA results, including Lighthouse scores, browser coverage, accessibility checks, and bug reports.' },
+  blog: { desc: 'Articles about software testing, automation, and product quality.' },
+}
+
+export function staticMeta(page, { tag = '', n = 1, settings, lang = DEFAULT_LOCALE } = {}, origin) {
+  const sp = lang === 'en' ? { ...STATIC[page], ...STATIC_EN[page] } : STATIC[page]
   let title = sp.title, path = sp.path, image = ''
   if (page === 'blog') {
-    title = `${tag ? `Blog #${tag}` : 'Blog'}${n > 1 ? ` — Trang ${n}` : ''}`
+    title = `${tag ? `Blog #${tag}` : 'Blog'}${n > 1 ? ` — ${lang === 'en' ? 'Page' : 'Trang'} ${n}` : ''}`
     path = '/blog' + ([tag && `the=${encodeURIComponent(tag)}`, n > 1 && `trang=${n}`].filter(Boolean).join('&').replace(/^./, '?$&'))
   }
   if (page === 'cv') { const av = homeInfo(settings).avatar; if (/^https?:\/\//i.test(av)) image = av }
-  return { title: `${title} — ${SITE_NAME}`, ogTitle: title, desc: sp.desc, type: 'website', image: image || ogImage(origin, '', title, sp.kind), canonical: origin + path }
+  return { ...pageUrls(origin, path, lang), title: `${title} — ${SITE_NAME}`, ogTitle: title, desc: sp.desc, type: 'website', image: image || ogImage(origin, '', title, sp.kind) }
 }
 
 /** Chèn thẻ meta, noindex (404) và dữ liệu trang chủ (src/useContent.js đọc thẻ cm-data) vào khung HTML */
 export function renderPage(shell, { meta, status = 200, data }) {
   let html = shell
   if (meta) {
+    if (meta.lang) html = html.replace(/(<html\b[^>]*\blang=")[^"]*"/i, (_, start) => start + esc(meta.lang) + '"')
     // Bỏ các thẻ mặc định trong index.html rồi chèn thẻ riêng của trang
     if (meta.desc) html = html.replace(/<meta name="description"[^>]*>\s*/i, '').replace(/<meta property="og:description"[^>]*>\s*/i, '')
     html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(meta.title)}</title>`)
@@ -75,6 +108,7 @@ export function renderPage(shell, { meta, status = 200, data }) {
       meta.published && `<meta property="article:published_time" content="${esc(meta.published)}">`,
       meta.googleVerify && `<meta name="google-site-verification" content="${esc(meta.googleVerify)}">`,
       `<link rel="canonical" href="${esc(meta.canonical)}">`,
+      ...(meta.alternates || []).map(([lang, url]) => `<link rel="alternate" hreflang="${esc(lang)}" href="${esc(url)}">`),
       meta.ld && `<script type="application/ld+json" id="seo-ld">${JSON.stringify(meta.ld).replace(/</g, '\\u003c')}</script>`,
     ].filter(Boolean).join('\n')
     html = html.replace(/<\/head>/i, `${tags}\n</head>`)

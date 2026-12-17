@@ -1,6 +1,7 @@
 // /api/og?title=…&kind=…&date=…: ảnh chia sẻ 1200×630 tự tạo cho bài chưa có ảnh bìa (Facebook, Zalo, LinkedIn).
 import { ImageResponse } from '@vercel/og'
 import { SITE_NAME, rest, homeInfo } from './_lib.js'
+import { isLocale } from '../locale.js'
 
 const h = (type, style, ...children) => ({ type, props: { style, children: children.length === 1 ? children[0] : children } })
 
@@ -15,9 +16,9 @@ async function font(text, weight) {
 }
 
 // Ảnh chia sẻ trang chủ (/api/og?home=1): huy hiệu, câu tiêu đề (chữ nổi bật màu hồng), ảnh đại diện
-async function homeImage() {
+async function homeImage(lang) {
   const [st] = (await rest('settings?select=hero,lang_default,en&id=eq.1')) || []
-  const hm = homeInfo(st)
+  const hm = homeInfo(st, lang)
   const all = hm.badge + hm.title + SITE_NAME + 'Manual QA Tester' + hm.initials
   const [bold, regular] = await Promise.all([font(all, 800), font(all, 500)])
   const fonts = [bold && { name: 'BVP', data: bold, weight: 800, style: 'normal' }, regular && { name: 'BVP', data: regular, weight: 500, style: 'normal' }].filter(Boolean)
@@ -44,7 +45,7 @@ async function homeImage() {
 
 export async function GET(request) {
   const q = new URL(request.url).searchParams
-  if (q.get('home')) return homeImage()
+  if (q.get('home')) return homeImage(isLocale(q.get('lang')) ? q.get('lang') : undefined)
   const title = (q.get('title') || SITE_NAME).slice(0, 140)
   const kind = (q.get('kind') || 'Blog').slice(0, 40).toUpperCase()
   const date = q.get('date') || ''

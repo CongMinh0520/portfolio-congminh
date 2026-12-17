@@ -1,6 +1,7 @@
 // Định tuyến: link đẹp dạng /blog/ten-bai-12 (bản deploy) hoặc #/blog/ten-bai-12 (bản demo 1 file).
 // Bản demo không có máy chủ để trả về đúng trang cho đường dẫn thật, nên dùng dấu # thay thế.
 import { useEffect, useState } from 'react'
+import { DEFAULT_LOCALE, localePath, splitLocale } from '../locale.js'
 
 export const HASH = import.meta.env.VITE_HASH_ROUTER === '1'
 
@@ -26,9 +27,15 @@ export const idFromSlug = s => Number((String(s).match(/(?:^|-)(\d+)$/) || [])[1
 /** Đường dẫn cho thẻ <a href>: tự đổi sang dạng #/… ở bản demo. Hỗ trợ link ngoài, mailto, #muc và /#muc */
 export function href(link = '/') {
   if (/^(https?:|mailto:|tel:)/i.test(link)) return link
-  if (link.startsWith('#')) return HASH ? link : `/${link}`
-  if (link.startsWith('/#')) return HASH ? link.slice(1) : link
-  return HASH ? `#${link}` : link
+  if (!HASH) return publicHref(link.startsWith('#') ? `/${link}` : link)
+  if (link.startsWith('#')) return link
+  if (link.startsWith('/#')) return link.slice(1)
+  return `#${link}`
+}
+
+function publicHref(path) {
+  if (splitLocale(path).lang || !/^\/(?:[?#]|$|(?:blog|cv|kiem-thu|du-an|bug)(?:[/?#]|$))/.test(path)) return path
+  return localePath(splitLocale(location.pathname).lang || DEFAULT_LOCALE, path)
 }
 
 /** Link lấy từ dữ liệu (Admin nhập, sao lưu khôi phục…): chỉ cho http(s), mailto, tel, #muc, /duong-dan và file tải lên ở bản demo.
@@ -50,7 +57,7 @@ export function navigate(path, { replace = false } = {}) {
     if (replace) { history.replaceState(null, '', target); dispatchEvent(new Event('routechange')) } else location.hash = target
     return
   }
-  history[replace ? 'replaceState' : 'pushState'](null, '', path)
+  history[replace ? 'replaceState' : 'pushState'](null, '', publicHref(path))
   dispatchEvent(new Event('routechange'))
 }
 

@@ -82,7 +82,7 @@ DEMO_SETTINGS.hero = { en: {
   marquee: { items: { 0: 'MANUAL TESTING', 1: 'AI AGENT TESTING', 2: 'API TESTING', 3: 'POSTMAN', 4: 'WEB & MOBILE', 5: 'WEB3 MINI-APPS', 6: 'PROJECT COORDINATOR', 7: 'LARK SUITE' } },
   title: { before: 'I find ', highlight: 'bugs', after: ' before your users do' },
   lead: 'Nguyen Ha Cong Minh — QA Manual Tester with nearly 2 years of experience testing AI Agents, Web & Mobile applications, and Web3 ecosystems, alongside working as a Project Coordinator. Proficient in AI-assisted test case design, operating AI Agents (Claude, Antigravity, Codex), and API testing with Postman (~500 bugs/month, 105%+ KPI).',
-  buttons: { primary: 'View projects', secondary: 'Contact' },
+  buttons: { primary: 'View experience', secondary: 'Contact' },
   stats: { 0: { value: '~2 yrs', label: 'QA Experience' }, 1: { value: '~500', label: 'Bugs / month' }, 2: { value: '105%+', label: 'Average KPI' } },
   card2: { value: '105%+ KPI', label: '~500 bugs/month' },
   post_cta: { title: 'Need a careful tester for your product?', text: 'Happy to talk about manual testing for your AI Agent, website, mobile app or Web3 product.', button: 'Discuss your project' },
