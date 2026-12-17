@@ -16,6 +16,8 @@ export function parseProjectReport(content) {
   for (const raw of lines.slice(1)) {
     const line = raw.replace(/\\([\\`*_{}\[\]()#+\-.!>|~])/g, '$1')
       .replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[entity])
+      // The editor autolinks pasted URLs. Report cells display their original text.
+      .replace(/\[(https?:\/\/[^\]\s]+)\]\(\1\)/g, '$1')
     const module = line.match(/^(M\d+)\s*-\s*(.+)$/)
     if (module) {
       group = { id: module[1], title: module[2], cases: [] }
