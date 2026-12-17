@@ -1,0 +1,45 @@
+const fields = [
+  ['precondition', /^(?:Điều kiện trước|Precondition):\s*/i],
+  ['steps', /^(?:Các bước thực hiện|Test steps):\s*/i],
+  ['expected', /^(?:Kết quả mong đợi|Expected result):\s*/i],
+  ['data', /^(?:Dữ liệu kiểm thử|Test data):\s*/i],
+]
+
+// Read the report stored in Admin. Return null for ordinary project content.
+export function parseProjectReport(content) {
+  const lines = String(content ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+  if (lines[0] !== 'PORTFOLIO QA TEST CASE REPORT') return null
+
+  const modules = []
+  const ids = new Set()
+  let group, entry, field
+  for (const raw of lines.slice(1)) {
+    const line = raw.replace(/\\([\\`*_{}\[\]()#+\-.!>|~])/g, '$1')
+      .replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[entity])
+    const module = line.match(/^(M\d+)\s*-\s*(.+)$/)
+    if (module) {
+      group = { id: module[1], title: module[2], cases: [] }
+      modules.push(group)
+      entry = null
+      continue
+    }
+    if (!group || /^=+$/.test(line)) continue
+    const test = line.match(/^(PORT_(M\d+)_TC_\d+)\s*\|\s*(?:ƯU TIÊN|PRIORITY)\s+(\w+)\s*\|\s*(?:RỦI RO|RISK)\s+(\w+)$/i)
+    if (test) {
+      if (ids.has(test[1]) || test[2] !== group.id) return null
+      ids.add(test[1])
+      entry = { id: test[1], priority: test[3], risk: test[4], title: [], precondition: [], steps: [], expected: [], data: [] }
+      group.cases.push(entry)
+      field = 'title'
+      continue
+    }
+    if (!entry) continue
+    const next = fields.find(([, label]) => label.test(line))
+    if (next) field = next[0]
+    const value = next ? line.replace(next[1], '') : line
+    if (value) entry[field].push(value)
+  }
+
+  if (!ids.size || modules.some(module => !module.cases.length || module.cases.some(test => !test.title.length || !test.steps.length || !test.expected.length))) return null
+  return { modules, count: ids.size }
+}
