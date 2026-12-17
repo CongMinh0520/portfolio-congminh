@@ -7,7 +7,7 @@ const labels = {
 const levelColors = {
   CRITICAL: 'bg-pink/15 text-[#ff9ccd]', HIGH: 'bg-orange-400/15 text-orange-300',
   MEDIUM: 'bg-amber-300/10 text-amber-200', LOW: 'bg-emerald-300/10 text-emerald-200',
-  True: 'bg-emerald-300/10 text-emerald-200', Fail: 'bg-pink/15 text-[#ff9ccd]',
+  Pass: 'bg-emerald-300/10 text-emerald-200', Fail: 'bg-pink/15 text-[#ff9ccd]',
 }
 
 function Level({ value }) {
