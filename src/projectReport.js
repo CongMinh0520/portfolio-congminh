@@ -40,7 +40,9 @@ export function parseProjectReport(content) {
     if (!entry) continue
     const next = fields.find(([, label]) => label.test(line))
     if (next) field = next[0]
-    const value = next ? line.replace(next[1], '') : line
+    // Tiptap serializes empty paragraphs as nonbreaking spaces in Markdown.
+    const value = (next ? line.replace(next[1], '') : line)
+      .replace(/^(?:\s|&nbsp;|&#160;|&#x0*a0;)+$/i, '')
     if (value) entry[field].push(value)
   }
 
