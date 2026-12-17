@@ -14,18 +14,17 @@ export const idFromSlug = s => Number((String(s).match(/(?:^|-)(\d+)$/) || [])[1
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
 /** Chữ trên trang chủ cho thẻ chia sẻ: tiêu đề, giới thiệu, huy hiệu, ảnh đại diện theo ngôn ngữ mặc định. v = mã đổi khi nội dung đổi (ảnh chia sẻ không bị lưu đệm bản cũ) */
-export function homeInfo(st) {
+export function homeInfo(st, lang = st?.lang_default === 'en' ? 'en' : 'vi') {
   const hero = st?.hero && typeof st.hero === 'object' ? st.hero : {}
   const site = hero.site && typeof hero.site === 'object' ? hero.site : {}
-  const lang = st?.lang_default === 'en' ? 'en' : 'vi'
   const en = lang === 'en' && hero.en && typeof hero.en === 'object' ? hero.en : {}
   const siteEn = lang === 'en' && site.en && typeof site.en === 'object' ? site.en : {}
   const pick = (x, y) => (typeof y === 'string' && y.trim() ? y : x)
   const t = hero.title || {}, et = en.title || {}
   const useEn = lang === 'en' && (et.before || et.highlight || et.after)
-  const before = useEn ? et.before || '' : t.before ?? 'Mình tìm ra '
-  const highlight = useEn ? et.highlight || '' : t.highlight ?? 'lỗi'
-  const after = useEn ? et.after || '' : t.after ?? ' trước khi người dùng thấy'
+  const before = useEn ? et.before || '' : lang === 'en' ? 'I find ' : t.before ?? 'Mình tìm ra '
+  const highlight = useEn ? et.highlight || '' : lang === 'en' ? 'bugs' : t.highlight ?? 'lỗi'
+  const after = useEn ? et.after || '' : lang === 'en' ? ' before your users do' : t.after ?? ' trước khi người dùng thấy'
   const lead = pick(hero.lead || '', en.lead)
   const badge = pick(hero.badge?.text || 'OPEN TO QA OPPORTUNITIES', en.badge?.text)
   const avatar = hero.avatar?.image || ''

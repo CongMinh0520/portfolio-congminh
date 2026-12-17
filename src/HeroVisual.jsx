@@ -4,7 +4,7 @@ export const DEFAULT_HERO = {
   badge: { text: 'OPEN TO QA OPPORTUNITIES', dot: '#3ddc97', bg: '#25293c', color: '#f7f6fb' },
   title: { before: 'Mình tìm ra ', highlight: 'lỗi', after: ' trước khi người dùng thấy', color1: '#e94b9e', color2: '#6650ff', effect: 'gradient', rgb_speed: 6, rgb_colors: ['#e94b9e', '#a58bff', '#6650ff', '#22c3ff'] }, // vi-only: public-site default content
   lead: 'Nguyễn Hà Công Minh — QA Manual Tester với gần 2 năm kinh nghiệm kiểm thử AI Agent, ứng dụng Web & Mobile và hệ sinh thái Web3, kiêm nhiệm Project Coordinator. Thành thạo ứng dụng AI tạo test case, điều khiển AI Agent (Claude, Antigravity, Codex) và kiểm thử API bằng Postman (~500 bugs/tháng, 105%+ KPI).', // vi-only: public-site default content
-  buttons: { primary: 'Xem dự án', secondary: 'Liên hệ' }, // vi-only: public-site default content
+  buttons: { primary: 'Xem kinh nghiệm', secondary: 'Liên hệ' }, // vi-only: public-site default content
   stats: [
     { value: '~2 năm', label: 'Kinh nghiệm QA' }, // vi-only: public-site default content
     { value: '~500', label: 'Bugs / tháng' }, // vi-only: public-site default content

@@ -7,7 +7,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { postPath, projectPath, bugPath } from '../render/shared.js'
-import { STATIC, homeMeta, postMeta, projectMeta, bugMeta, staticMeta, renderPage } from '../render/page.js'
+import { STATIC, homeMeta, postMeta, projectMeta, bugMeta, staticMeta, localizedMeta, renderPage } from '../render/page.js'
+import { DEFAULT_LOCALE, LOCALES } from '../locale.js'
 import { renderRss, renderSitemap, renderRobots } from '../render/feeds.js'
 
 const DIST = 'dist'
@@ -46,12 +47,16 @@ let n = 0
 const write = (path, body) => { const f = join(DIST, path); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, body); n++ }
 const page = (path, meta, status = 200) => write(path, renderPage(shell, { meta, status, data }))
 
-page('index.html', homeMeta(data.settings, socials, ORIGIN))
-for (const p of posts) page(`${postPath(p)}.html`, postMeta(p, ORIGIN))
-for (const p of projects) page(`${projectPath(p)}.html`, projectMeta(p, ORIGIN))
-for (const b of bugs) page(`${bugPath(b)}.html`, bugMeta(b, ORIGIN))
-// Trang tĩnh đã tắt trong Admin → Bố cục thì không tạo file: đường dẫn rơi về api/page và trả 404 như trước
-for (const key of Object.keys(STATIC)) if (!STATIC[key].off || !hidden.includes(STATIC[key].off)) page(`${key}.html`, staticMeta(key, { settings: data.settings }, ORIGIN))
+page('index.html', homeMeta(data.settings, socials, ORIGIN, DEFAULT_LOCALE))
+for (const lang of LOCALES) {
+  page(`${lang}.html`, homeMeta(data.settings, socials, ORIGIN, lang))
+  for (const p of posts) page(`${lang}${postPath(p)}.html`, localizedMeta(postMeta, p, ORIGIN, lang, ['title', 'excerpt', 'content']))
+  for (const p of projects) page(`${lang}${projectPath(p)}.html`, localizedMeta(projectMeta, p, ORIGIN, lang, ['title', 'description', 'category']))
+  for (const b of bugs) page(`${lang}${bugPath(b)}.html`, localizedMeta(bugMeta, b, ORIGIN, lang, ['title', 'product', 'actual']))
+  for (const key of Object.keys(STATIC)) if (!STATIC[key].off || !hidden.includes(STATIC[key].off)) {
+    page(`${lang}/${key}.html`, staticMeta(key, { settings: data.settings, lang }, ORIGIN))
+  }
+}
 page('404.html', null, 404)
 
 // Cùng thứ tự với truy vấn cũ trong api/rss.js và api/sitemap.js

@@ -13,6 +13,7 @@ import { PostDetail, ProjectDetail, BlogList, BlogCard, blogPages, NotFoundPage 
 import { BugCard, BugDetail } from './Bugs.jsx'
 import { trackView } from './stats.js'
 import { HASH, href, safeUrl, navigate, usePath, idFromSlug, postPath, projectPath, blogPath, bugPath } from './router.js'
+import { DEFAULT_LOCALE, isLocale, localePath, splitLocale } from '../locale.js'
 import { useSeo } from './seo.js'
 import Contact from './Contact.jsx'
 import { BrandLogo, brandOf, useFavicon } from './Brand.jsx'
@@ -237,7 +238,7 @@ function Hero({ off, hero: h, cv: cvFile, cvName = 'CongMinh-CV.pdf' }) {
           {h.lead}
         </p>}
         {!off('sec_hero_buttons') && (!off('sec_work') || !off('sec_contact') || cv) && <div style={{ animationDelay: '.4s' }} className="hero-in mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
-          {!off('sec_work') && <a href="#work" className={`${grad} w-full rounded-xl px-6 py-3.5 text-sm font-semibold shadow-[0_10px_30px_#6650ff55] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_#e94b9e55] sm:w-auto`}>{h.buttons.primary || t('hero.primary')}</a>}
+          {!off('sec_experience') && <a href="#experience" className={`${grad} w-full rounded-xl px-6 py-3.5 text-sm font-semibold shadow-[0_10px_30px_#6650ff55] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_#e94b9e55] sm:w-auto`}>{['View projects', 'Xem dự án', 'Xem dự án của mình'].includes(h.buttons.primary) ? t('hero.primary') : h.buttons.primary || t('hero.primary')}</a>}
           {!off('sec_contact') && <a href="#contact" className="w-full rounded-xl border border-purple bg-purple/10 px-6 py-3.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:bg-purple/30 sm:w-auto">{h.buttons.secondary || t('hero.secondary')}</a>}
           {cv && <a href={cv} target="_blank" rel="noopener" download={cvName} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line px-6 py-3.5 text-sm font-semibold text-[#dfe0ea] transition hover:-translate-y-0.5 hover:border-purple/60 hover:text-white sm:w-auto">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M5 21h14" /></svg>{t('hero.cv')}
@@ -386,12 +387,24 @@ const cursorOn = v => !!v && v !== 'none' && v !== 'none+none' && !matchMedia('(
 
 function Site({ path }) {
   const raw = useContent()
-  const lang = useSiteLang(raw.settings)
+  const route = splitLocale(path)
+  const lang = useSiteLang(raw.settings, route.lang)
   useFavicon(brandOf(raw.settings))
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   // Chưa tải xong dữ liệu: chỉ vẽ nền, không hiện nội dung mẫu
   if (!raw.ready) return <div className="min-h-screen" aria-busy="true" />
-  return <LangCtx.Provider value={lang}><SiteBody path={path} raw={raw} lang={lang} /></LangCtx.Provider>
+  return <LangCtx.Provider value={lang}><SiteBody path={route.path} raw={raw} lang={lang} /></LangCtx.Provider>
+}
+
+function ExperienceDescription({ text, lang }) {
+  const lines = (text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+  if (!lines.length) return null
+  const points = lines.length === 1 && typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter(lang, { granularity: 'sentence' }).segment(lines[0]), ({ segment }) => segment.trim())
+    : lines
+  return <ul className="ml-4 list-disc space-y-1.5 text-[14.5px] text-muted marker:text-purple">
+    {points.map((point, index) => <li key={index}>{point}</li>)}
+  </ul>
 }
 
 function FloatingActions({ ui, lang }) {
@@ -520,16 +533,16 @@ function SiteBody({ path, raw, lang }) {
     : page === 'cv' ? { title: 'CV', description: t('cv.seo'), image: hero.avatar.image, kind: site.cv.role || site.role, path: '/cv', noindex: site.noindex }
     : page === 'blog' ? blogSeo
     // Trang chủ: ưu tiên ảnh chia sẻ tùy chỉnh (nếu có), còn lại dùng /api/og?home=1
-    : { description: site.seo_desc || hero.lead, image: site.og_image, path: '/', noindex: site.noindex }) })
+    : { description: site.seo_desc || hero.lead, image: site.og_image, path: '/', ogTitle: [hero.title.before, hero.title.highlight, hero.title.after].join('').trim(), noindex: site.noindex }) })
 
   // Đổi trang thì lên đầu; về trang chủ kèm #muc thì nhảy tới đúng mục
   useEffect(() => {
     if (page !== 'home') { window.scrollTo(0, 0); return }
     const sec = location.hash.startsWith('#/') ? '' : location.hash.slice(1)
     const el = sec && document.getElementById(sec)
-    if (el) requestAnimationFrame(() => window.scrollTo(0, sectionTop(el)))
+    if (el) window.scrollTo({ top: sectionTop(el), behavior: 'instant' })
     else if (!sec) window.scrollTo(0, 0)
-  }, [path])
+  }, [path, lang])
 
   // Bấm link: trang nội bộ đổi trang không tải lại; #muc trên cùng trang thì cuộn mượt
   useEffect(() => {
@@ -541,8 +554,9 @@ function SiteBody({ path, raw, lang }) {
         const el = document.getElementById(h.slice(1))
         if (el) {
           e.preventDefault()
-          if (page === 'home') try { history.replaceState(null, '', HASH ? h : `/${h}`) } catch {}
-          smoothScrollTo(sectionTop(el))
+          if (page === 'home') try { history.replaceState(null, '', HASH ? h : href(h)) } catch {}
+          if (el.id === 'experience') window.scrollTo({ top: sectionTop(el), behavior: 'instant' })
+          else smoothScrollTo(sectionTop(el))
         } else if (!HASH) { e.preventDefault(); navigate(`/${h}`) }
         return
       }
@@ -550,7 +564,7 @@ function SiteBody({ path, raw, lang }) {
       if (!HASH && h.startsWith('/') && !h.startsWith('//') && !a.hasAttribute('download') && !/\.[a-z0-9]+$/i.test(h.split(/[?#]/)[0])) {
         e.preventDefault()
         const [pth, sec] = h.split('#')
-        if (sec && (pth === '/' || pth === '') && page === 'home') { const el = document.getElementById(sec); if (el) { history.replaceState(null, '', h); smoothScrollTo(sectionTop(el)); return } }
+        if (sec && pth === href('/') && page === 'home') { const el = document.getElementById(sec); if (el) { history.replaceState(null, '', h); smoothScrollTo(sectionTop(el)); return } }
         navigate(h)
       }
     }
@@ -618,7 +632,7 @@ function SiteBody({ path, raw, lang }) {
                 <div className="relative grid gap-1.5 border-b border-line py-[26px] pl-[22px] sm:grid-cols-[200px_1fr] sm:gap-5 sm:pl-7">
                   <i className={`${grad} absolute -left-1.5 top-[34px] size-[11px] rounded-full shadow-[0_0_0_4px_#07080f]`} />
                   <span className="text-sm font-semibold text-pink">{time}</span>
-                  <div><h3 className="mb-1 text-lg font-semibold">{role}</h3><p className="text-[14.5px] text-muted">{text}</p></div>
+                  <div><h3 className="mb-2 text-lg font-semibold">{role}</h3><ExperienceDescription text={text} lang={lang} /></div>
                 </div>
               </Reveal>
             ))}
@@ -683,12 +697,20 @@ function SiteBody({ path, raw, lang }) {
 
 export default function App() {
   const path = usePath()
+  const admin = location.hash === '#admin' || location.hash.startsWith('#/admin') || /^\/admin(?:[/?]|$)/.test(path)
+  useEffect(() => {
+    if (HASH || admin || splitLocale(path).lang || !/^\/(?:\?|$|index\.html(?:\?|$)|(?:blog|cv|kiem-thu|du-an|bug)(?:[/?]|$))/.test(path)) return
+    const query = new URLSearchParams(location.search)
+    const requested = query.get('lang')
+    query.delete('lang')
+    const search = query.toString()
+    navigate(localePath(isLocale(requested) ? requested : DEFAULT_LOCALE, location.pathname.replace(/^\/index\.html$/, '/') + (search ? `?${search}` : '') + location.hash), { replace: true })
+  }, [admin, path])
   // Link cũ dạng #post-5 / #project-2 → chuyển sang link mới
   useEffect(() => {
     const m = location.hash.match(/^#(post|project)-(\d+)$/)
     if (m) navigate(m[1] === 'post' ? `/blog/bai-viet-${m[2]}` : `/du-an/du-an-${m[2]}`, { replace: true })
   }, [path])
-  const admin = location.hash === '#admin' || location.hash.startsWith('#/admin') || path.startsWith('/admin')
   return admin
     ? <Suspense fallback={<p className="mt-24 text-center text-muted">Đang tải trang quản trị…</p>}><Admin /></Suspense>
     : <Site path={path} />

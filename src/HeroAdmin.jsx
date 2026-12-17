@@ -261,7 +261,7 @@ export default function HeroAdmin({ toast }) {
         </Card>
 
         <Card title={a('Nút & số liệu')} onReset={() => { reset('buttons'); setH(x => ({ ...x, stats: structuredClone(DEFAULT_HERO.stats) })) }}>
-          <F label={a('Nút chính (tới mục Dự án)')} id="bt-1"><Text id="bt-1" value={h.buttons.primary} onChange={v => patch('buttons', { primary: v })} /></F>
+          <F label={a('Nút chính (tới mục Kinh nghiệm)')} id="bt-1"><Text id="bt-1" value={h.buttons.primary} onChange={v => patch('buttons', { primary: v })} /></F>
           <F label={a('Nút phụ (tới mục Liên hệ)')} id="bt-2"><Text id="bt-2" value={h.buttons.secondary} onChange={v => patch('buttons', { secondary: v })} /></F>
           <div className="space-y-2 sm:col-span-2">
             <p className="text-xs font-medium text-muted">{a('Dãy số liệu')}</p>

@@ -1,5 +1,6 @@
 // RSS, sitemap, robots.txt: hàm thuần nhận dữ liệu đã tải, trả chuỗi XML / text.
 import { SITE_NAME, esc, mdToHtml, postPath, projectPath, bugPath } from './shared.js'
+import { LOCALES, localePath } from '../locale.js'
 
 const cdata = s => `<![CDATA[${String(s).replace(/]]>/g, ']]]]><![CDATA[>')}]]>`
 const filled = v => (Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : v != null)
@@ -16,15 +17,14 @@ const cap = s => String(s || '').charAt(0).toUpperCase() + String(s || '').slice
 /** /rss.xml (Tiếng Việt) và /rss-en.xml (English): bài Blog + Bug mẫu, có toàn bộ nội dung. Bài chưa có bản English thì dùng bản Tiếng Việt */
 export function renderRss({ posts, bugs, origin, en = false }) {
   const lg = en ? 'en' : 'vi', T = L[lg]
-  const q = en ? '?lang=en' : ''
   const items = [
     ...(posts || []).map(p => {
-      const link = origin + postPath(p) + q
+      const link = origin + localePath(lg, postPath(p))
       const body = [p.image && `<p><img src="${esc(p.image)}" alt=""></p>`, filled(pick(p, 'excerpt', en)) && `<p><strong>${esc(pick(p, 'excerpt', en))}</strong></p>`, mdToHtml(pick(p, 'content', en) || '', origin)].filter(Boolean).join('\n')
       return { title: pick(p, 'title', en), link, date: p.published_at || p.created_at, desc: pick(p, 'excerpt', en) || '', html: body, tags: pick(p, 'tags', en) || [] }
     }),
     ...(bugs || []).map(b => {
-      const link = origin + bugPath(b) + q
+      const link = origin + localePath(lg, bugPath(b))
       const sec = (h, md) => (filled(md) ? `<h3>${esc(h)}</h3>\n${mdToHtml(md, origin)}` : '')
       const facts = [[T.sev, cap(b.severity)], [T.pri, cap(b.priority)], [T.product, pick(b, 'product', en)], [T.env, pick(b, 'environment', en)]].filter(([, v]) => filled(v))
       const body = [
@@ -41,7 +41,7 @@ export function renderRss({ posts, bugs, origin, en = false }) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
 <channel>
   <title>${esc(T.title)}</title>
-  <link>${esc(origin + '/' + q)}</link>
+  <link>${esc(origin + localePath(lg))}</link>
   <description>${esc(T.desc)}</description>
   <language>${en ? 'en' : 'vi'}</language>
   <atom:link href="${esc(self)}" rel="self" type="application/rss+xml"/>
@@ -65,18 +65,18 @@ ${items.map(it => `  <item>
 export function renderSitemap({ posts, projects, bugs, hidden = [], origin }) {
   hidden = new Set(hidden)
   const urls = [
-    { loc: `${origin}/`, priority: '1.0' },
-    ...(hidden.has('sec_blog') ? [] : [{ loc: `${origin}/blog`, priority: '0.8' }]),
+    { loc: '/', priority: '1.0' },
+    ...(hidden.has('sec_blog') ? [] : [{ loc: '/blog', priority: '0.8' }]),
     // Bài đăng lại có "bản gốc là bản chính" thì không đưa vào (Google sẽ tính cho bản gốc)
-    ...(posts || []).filter(p => !(p.canonical_source && p.url)).map(p => ({ loc: origin + postPath(p), lastmod: p.published_at, priority: '0.7' })),
-    ...(projects || []).map(p => ({ loc: origin + projectPath(p), priority: '0.6' })),
-    ...(bugs || []).map(b => ({ loc: origin + bugPath(b), lastmod: b.found_at, priority: '0.5' })),
-    ...(hidden.has('sec_page_selftest') ? [] : [{ loc: `${origin}/kiem-thu`, priority: '0.5' }]),
-    ...(hidden.has('sec_page_cv') ? [] : [{ loc: `${origin}/cv`, priority: '0.6' }]),
+    ...(posts || []).filter(p => !(p.canonical_source && p.url)).map(p => ({ loc: postPath(p), lastmod: p.published_at, priority: '0.7' })),
+    ...(projects || []).map(p => ({ loc: projectPath(p), priority: '0.6' })),
+    ...(bugs || []).map(b => ({ loc: bugPath(b), lastmod: b.found_at, priority: '0.5' })),
+    ...(hidden.has('sec_page_selftest') ? [] : [{ loc: '/kiem-thu', priority: '0.5' }]),
+    ...(hidden.has('sec_page_cv') ? [] : [{ loc: '/cv', priority: '0.6' }]),
   ]
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${esc(String(u.lastmod).slice(0, 10))}</lastmod>` : ''}<priority>${u.priority}</priority></url>`).join('\n')}
+${urls.flatMap(u => LOCALES.map(lang => `  <url><loc>${esc(origin + localePath(lang, u.loc))}</loc>${u.lastmod ? `<lastmod>${esc(String(u.lastmod).slice(0, 10))}</lastmod>` : ''}<priority>${u.priority}</priority></url>`)).join('\n')}
 </urlset>
 `
   return xml
