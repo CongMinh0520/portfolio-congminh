@@ -2,8 +2,8 @@
 
 export const DEFAULT_HERO = {
   badge: { text: 'OPEN TO QA OPPORTUNITIES', dot: '#3ddc97', bg: '#25293c', color: '#f7f6fb' },
-  title: { before: 'Mình tìm ra ', highlight: 'lỗi', after: ' trước khi người dùng thấy', color1: '#e94b9e', color2: '#6650ff', effect: 'gradient', rgb_speed: 6, rgb_colors: ['#e94b9e', '#a58bff', '#6650ff', '#22c3ff'] }, // vi-only: public-site default content
-  lead: 'Nguyễn Hà Công Minh — QA Manual Tester với gần 2 năm kinh nghiệm kiểm thử AI Agent, ứng dụng Web & Mobile và hệ sinh thái Web3, kiêm nhiệm Project Coordinator. Thành thạo ứng dụng AI tạo test case, điều khiển AI Agent (Claude, Antigravity, Codex) và kiểm thử API bằng Postman (~500 bugs/tháng, 105%+ KPI).', // vi-only: public-site default content
+  title: { before: '', highlight: 'QA & AI Tester', after: ' | Project Coordinator | Customer Success', color1: '#e94b9e', color2: '#6650ff', effect: 'gradient', rgb_speed: 6, rgb_colors: ['#e94b9e', '#a58bff', '#6650ff', '#22c3ff'] }, // vi-only: public-site default content
+  lead: '• ~2 năm kinh nghiệm QA Manual & AI Tester kiêm Project Coordinator.\n• Kiểm thử AI Agents/Chatbots, Web CRM/CDP, Mobile App/Game & Web3.\n• Thành thạo AI/LLM Testing, Prompt Engineering, API (Postman) & DB.\n• ~500 bugs/tháng · 105%+ KPI trung bình (2026).', // vi-only: public-site default content
   buttons: { primary: 'Xem kinh nghiệm', secondary: 'Liên hệ' }, // vi-only: public-site default content
   stats: [
     { value: '~2 năm', label: 'Kinh nghiệm QA' }, // vi-only: public-site default content
@@ -16,16 +16,16 @@ export const DEFAULT_HERO = {
   },
   // File CV (PDF) cho nút "Tải CV" ở đầu trang; file_en dùng khi khách xem bản English (để trống = dùng file tiếng Việt)
   cv: { file: '', name: '', file_en: '', name_en: '' },
-  card1: { show: true, image: '', value: 'QA Manual', label: 'AI · Web · Web3', bg: '#ffffff', value_color: '#161525', label_color: '#555555' },
+  card1: { show: true, image: '', value: 'QA & AI', label: 'AI/LLM · CRM · Web3', bg: '#ffffff', value_color: '#161525', label_color: '#555555' },
   card2: { show: true, image: '', value: '105%+ KPI', label: '~500 bugs/tháng', bg: '#ffffff', value_color: '#161525', label_color: '#555555' },
   marquee: {
-    items: ['MANUAL TESTING', 'AI AGENT TESTING', 'API TESTING', 'POSTMAN', 'WEB & MOBILE', 'WEB3 MINI-APPS', 'PROJECT COORDINATOR', 'LARK SUITE'],
+    items: ['MANUAL TESTING', 'AI / LLM TESTING', 'PROMPT ENGINEERING', 'API TESTING', 'POSTMAN', 'WEB CRM & CDP', 'OMNICHANNEL', 'WEB3 MINI-APPS', 'PROJECT COORDINATOR'],
     separator: '✦', text_color: '#7a7e9e', sep_color: '#e94b9e', bg: '#0b0d16', speed: 28,
   },
   // Khối kêu gọi liên hệ ở cuối mỗi bài viết (Admin → Thông tin chung)
   post_cta: {
     show: true, title: 'Cần một tester cẩn thận cho sản phẩm của bạn?', // vi-only: public-site default content
-    text: 'Mình sẵn sàng trao đổi về kiểm thử thủ công cho sản phẩm AI Agent, website, ứng dụng di động hoặc hệ sinh thái Web3 của bạn.', // vi-only: public-site default content
+    text: 'Mình sẵn sàng trao đổi về kiểm thử thủ công & AI/LLM cho sản phẩm AI Agent, Web CRM/CDP, ứng dụng di động hoặc nền tảng Web3 của bạn.', // vi-only: public-site default content
     button: 'Trao đổi về dự án', link: '/#contact', // vi-only: public-site default content
   },
   // Hiệu ứng theo mùa (Admin → Hiệu ứng theo mùa). Ngày dạng MM-DD, lặp lại hằng năm.

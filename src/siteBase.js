@@ -39,7 +39,7 @@ export const SECTIONS = [
 ]
 export const SECTION_OF = { skills: 'sec_skills', experience: 'sec_experience', work: 'sec_work', bugs: 'sec_bugs', blog: 'sec_blog', contact: 'sec_contact' }
 
-export const marquee = ['MANUAL TESTING','AI AGENT TESTING','API TESTING','POSTMAN','WEB & MOBILE','WEB3 MINI-APPS','PROJECT COORDINATOR','LARK SUITE']
+export const marquee = ['MANUAL TESTING','AI / LLM TESTING','PROMPT ENGINEERING','API TESTING','POSTMAN','WEB CRM & CDP','OMNICHANNEL','WEB3 MINI-APPS','PROJECT COORDINATOR']
 export const meta = [['~2 năm','Kinh nghiệm QA'],['~500','Bugs / tháng'],['105%+','KPI trung bình']]
 
 // Tailwind cần thấy class đầy đủ trong source nên map theo key
@@ -53,8 +53,8 @@ export const GRADS = {
 
 // Cài đặt mẫu: dùng làm giá trị mặc định cho cột còn trống
 export const DEMO_SETTINGS = {
-    footer_tagline: 'Nguyễn Hà Công Minh — QA Manual Tester & Project Coordinator. Kiểm thử AI Agent, Web & Mobile và Web3.',
-    availability: 'QA Manual Tester · Easy AI Technology Solutions',
+    footer_tagline: 'Nguyễn Hà Công Minh - QA & AI Tester | Project Coordinator | Customer Success — Đảm bảo chất lượng & triển khai mượt mà cho sản phẩm Web, Mobile & AI',
+    availability: 'QA Manual & AI Tester · Easy AI Technology Solutions',
     email: 'nguyenhacongminh1707@gmail.com',
     phone: '0383635430',
     address: 'Gò Vấp, TP.HCM',
@@ -69,22 +69,22 @@ export const DEMO_SETTINGS = {
     hero: {},
   }
 DEMO_SETTINGS.en = {
-  footer_tagline: 'Nguyen Ha Cong Minh — QA Manual Tester & Project Coordinator. Testing AI Agents, Web & Mobile, and Web3.',
-  availability: 'QA Manual Tester · Easy AI Technology Solutions',
-  address: 'Go Vap, HCMC, Vietnam',
+  footer_tagline: 'Nguyen Ha Cong Minh - QA & AI Tester | Project Coordinator | Customer Success — Ensuring Quality & Smooth Delivery for Web, Mobile & AI',
+  availability: 'QA Manual & AI Tester · Easy AI Technology Solutions',
+  address: 'Go Vap, Ho Chi Minh City, Vietnam',
   working_hours: 'Mon – Fri · 9:00 – 18:00',
   copyright: '© 2026 Nguyen Ha Cong Minh. All rights reserved.',
   footer_note: 'Designed & built with React, Tailwind and Supabase.',
 }
 DEMO_SETTINGS.hero = { en: {
   badge: { text: 'OPEN TO QA OPPORTUNITIES' },
-  card1: { value: 'QA Manual', label: 'AI · Web · Web3' },
-  marquee: { items: { 0: 'MANUAL TESTING', 1: 'AI AGENT TESTING', 2: 'API TESTING', 3: 'POSTMAN', 4: 'WEB & MOBILE', 5: 'WEB3 MINI-APPS', 6: 'PROJECT COORDINATOR', 7: 'LARK SUITE' } },
-  title: { before: 'I find ', highlight: 'bugs', after: ' before your users do' },
-  lead: 'Nguyen Ha Cong Minh — QA Manual Tester with nearly 2 years of experience testing AI Agents, Web & Mobile applications, and Web3 ecosystems, alongside working as a Project Coordinator. Proficient in AI-assisted test case design, operating AI Agents (Claude, Antigravity, Codex), and API testing with Postman (~500 bugs/month, 105%+ KPI).',
+  card1: { value: 'QA & AI', label: 'AI/LLM · CRM · Web3' },
+  marquee: { items: { 0: 'MANUAL TESTING', 1: 'AI / LLM TESTING', 2: 'PROMPT ENGINEERING', 3: 'API TESTING', 4: 'POSTMAN', 5: 'WEB CRM & CDP', 6: 'OMNICHANNEL', 7: 'WEB3 MINI-APPS', 8: 'PROJECT COORDINATOR' } },
+  title: { before: '', highlight: 'QA & AI Tester', after: ' | Project Coordinator | Customer Success' },
+  lead: '• ~2 years as QA Manual & AI Tester + Project Coordinator.\n• Tested AI Agents/Chatbots, Web CRM/CDP, Mobile Apps/Games & Web3.\n• Skilled in AI/LLM Testing, Prompt Engineering, API (Postman) & DB.\n• ~500 bugs/month · 105%+ average monthly KPI (2026).',
   buttons: { primary: 'View experience', secondary: 'Contact' },
   stats: { 0: { value: '~2 yrs', label: 'QA Experience' }, 1: { value: '~500', label: 'Bugs / month' }, 2: { value: '105%+', label: 'Average KPI' } },
   card2: { value: '105%+ KPI', label: '~500 bugs/month' },
-  post_cta: { title: 'Need a careful tester for your product?', text: 'Happy to talk about manual testing for your AI Agent, website, mobile app or Web3 product.', button: 'Discuss your project' },
+  post_cta: { title: 'Need a careful tester for your product?', text: 'Happy to talk about manual & AI/LLM testing for your AI Agent, Web CRM/CDP, mobile app or Web3 platform.', button: 'Discuss your project' },
 } }
 

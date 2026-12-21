@@ -234,7 +234,7 @@ function Hero({ off, hero: h, cv: cvFile, cvName = 'CongMinh-CV.pdf' }) {
         <h1 style={{ animationDelay: '.15s' }} className="hero-in my-[22px] text-[clamp(38px,6.4vw,76px)] font-bold leading-[1.05] tracking-[-0.035em]">
           {h.title.before}<Highlight title={h.title} />{h.title.after}
         </h1>
-        {!off('sec_hero_lead') && h.lead && <p style={{ animationDelay: '.28s' }} className="hero-in mx-auto max-w-[520px] text-[clamp(15px,1.6vw,18px)] leading-relaxed text-muted md:mx-0">
+        {!off('sec_hero_lead') && h.lead && <p style={{ animationDelay: '.28s' }} className="hero-in mx-auto max-w-[540px] whitespace-pre-line text-left text-[clamp(15px,1.5vw,17px)] leading-relaxed text-muted md:mx-0">
           {h.lead}
         </p>}
         {!off('sec_hero_buttons') && (!off('sec_work') || !off('sec_contact') || cv) && <div style={{ animationDelay: '.4s' }} className="hero-in mt-8 flex flex-wrap justify-center gap-3 md:justify-start">

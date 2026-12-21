@@ -54,7 +54,7 @@ export default function CvPage({ hero, settings: s, site: siteCfg, socials, skil
 
         {cvOpt.show_about !== false && hero.lead && (
           <Sec title={t('cv.about')}>
-            <p>{hero.lead}</p>
+            <p className="whitespace-pre-line">{hero.lead}</p>
             {s.availability && <p className="mt-1.5 font-semibold text-[#2c8a5e]">● {s.availability}</p>}
           </Sec>
         )}
