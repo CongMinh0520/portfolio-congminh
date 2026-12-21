@@ -93,7 +93,7 @@ export function EnEditor({ fields, base, en = {}, onChange, toast, idPrefix = 'e
 export function heroEnFields(h) {
   return [
     ['badge.text', 'Huy hiệu'],
-    ['title.before', 'Tiêu đề: đoạn trước'], ['title.highlight', 'Tiêu đề: chữ tô màu'], ['title.after', 'Tiêu đề: đoạn sau'],
+    ['title.before', 'Tiêu đề: đoạn trước', 'textarea'], ['title.highlight', 'Tiêu đề: chữ tô màu', 'textarea'], ['title.after', 'Tiêu đề: đoạn sau', 'textarea'],
     ...HERO_TR.slice(1),
     ...h.stats.flatMap((s, i) => [[`stats.${i}.value`, at('Số liệu {n}: số', { n: i + 1 })], [`stats.${i}.label`, at('Số liệu {n}: chữ', { n: i + 1 })]]),
     ...(h.marquee.items || []).map((x, i) => [`marquee.items.${i}`, at('Dải chữ chạy: cụm {n}', { n: i + 1 })]),

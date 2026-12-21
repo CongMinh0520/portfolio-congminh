@@ -2,7 +2,7 @@
 
 export const DEFAULT_HERO = {
   badge: { text: 'OPEN TO QA OPPORTUNITIES', dot: '#3ddc97', bg: '#25293c', color: '#f7f6fb' },
-  title: { before: '', highlight: 'QA & AI Tester', after: ' | Project Coordinator | Customer Success', color1: '#e94b9e', color2: '#6650ff', effect: 'gradient', rgb_speed: 6, rgb_colors: ['#e94b9e', '#a58bff', '#6650ff', '#22c3ff'] }, // vi-only: public-site default content
+  title: { before: '', highlight: 'QA & AI Tester', after: ' | Project Coordinator | Customer Success', size: 56, color1: '#e94b9e', color2: '#6650ff', effect: 'gradient', rgb_speed: 6, rgb_colors: ['#e94b9e', '#a58bff', '#6650ff', '#22c3ff'] }, // vi-only: public-site default content
   lead: '• ~2 năm kinh nghiệm QA Manual & AI Tester kiêm Project Coordinator.\n• Kiểm thử AI Agents/Chatbots, Web CRM/CDP, Mobile App/Game & Web3.\n• Thành thạo AI/LLM Testing, Prompt Engineering, API (Postman) & DB.\n• ~500 bugs/tháng · 105%+ KPI trung bình (2026).', // vi-only: public-site default content
   buttons: { primary: 'Xem kinh nghiệm', secondary: 'Liên hệ' }, // vi-only: public-site default content
   stats: [

@@ -155,7 +155,7 @@ function Preview({ h }) {
           <i className="size-[6px] rounded-full" style={{ background: h.badge.dot }} />{h.badge.text}
         </span>
       )}
-      <p className="text-[26px] font-bold leading-[1.08] tracking-tight [text-wrap:balance]">
+      <p className="whitespace-pre-line font-bold leading-[1.1] tracking-tight" style={{ fontSize: `${Math.max(16, Math.round((Number(h.title.size) || 56) * 0.46))}px` }}>
         {h.title.before}<Highlight title={h.title} />{h.title.after}
       </p>
       {h.lead && <p className="line-clamp-3 text-xs leading-relaxed text-muted">{h.lead}</p>}
@@ -212,10 +212,16 @@ export default function HeroAdmin({ toast }) {
           <F label={a('Màu chữ')} id="b-color"><Color id="b-color" value={h.badge.color} onChange={v => patch('badge', { color: v })} /></F>
         </Card>
 
-        <Card title={a('Tiêu đề & giới thiệu')} hint={a('Phần chữ tô màu nằm giữa hai đoạn trước và sau')} onReset={() => { reset('title'); setH(x => ({ ...x, lead: DEFAULT_HERO.lead })) }}>
-          <F label={a('Đoạn trước')} id="t-before"><Text id="t-before" value={h.title.before} onChange={v => patch('title', { before: v })} /></F>
-          <F label={a('Chữ tô màu')} id="t-hl"><Text id="t-hl" value={h.title.highlight} onChange={v => patch('title', { highlight: v })} /></F>
-          <F label={a('Đoạn sau')} id="t-after" full><Text id="t-after" value={h.title.after} onChange={v => patch('title', { after: v })} /></F>
+        <Card title={a('Tiêu đề & giới thiệu')} hint={a('Phần chữ tô màu nằm giữa hai đoạn trước và sau · Bấm Enter để xuống dòng')} onReset={() => { reset('title'); setH(x => ({ ...x, lead: DEFAULT_HERO.lead })) }}>
+          <F label={a('Đoạn trước')} id="t-before"><textarea id="t-before" rows={2} className={input} value={h.title.before ?? ''} onChange={e => patch('title', { before: e.target.value })} /></F>
+          <F label={a('Chữ tô màu')} id="t-hl"><textarea id="t-hl" rows={2} className={input} value={h.title.highlight ?? ''} onChange={e => patch('title', { highlight: e.target.value })} /></F>
+          <F label={a('Đoạn sau')} id="t-after" full><textarea id="t-after" rows={2} className={input} value={h.title.after ?? ''} onChange={e => patch('title', { after: e.target.value })} /></F>
+          <F label={a('Cỡ chữ tiêu đề: {n}px', { n: Number(h.title.size) || 56 })} id="t-size" full>
+            <div className="flex items-center gap-3">
+              <input id="t-size" type="range" min="28" max="84" value={Number(h.title.size) || 56} onChange={e => patch('title', { size: Number(e.target.value) })} className="w-full accent-[#6650ff]" />
+              <span className="w-12 flex-none text-right font-mono text-xs text-muted">{Number(h.title.size) || 56}px</span>
+            </div>
+          </F>
           <F label={a('Kiểu tô màu')} id="t-eff" full>
             <div className="flex flex-wrap gap-2">
               {[['gradient', 'Gradient 2 màu'], ['rgb', 'RGB chạy']].map(([v, l]) => (
