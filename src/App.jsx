@@ -231,7 +231,7 @@ function Hero({ off, hero: h, cv: cvFile, cvName = 'CongMinh-CV.pdf' }) {
         {!off('sec_hero_badge') && h.badge.text && <span style={{ animationDelay: '.05s', background: h.badge.bg, color: h.badge.color }} className="hero-in inline-flex items-center gap-2 rounded-md px-3 py-[7px] text-[11px] font-bold tracking-[2px]">
           <i className="ping-dot size-[7px] rounded-full" style={{ background: h.badge.dot }} /> {h.badge.text}
         </span>}
-        <h1 style={{ animationDelay: '.15s' }} className="hero-in my-[22px] text-[clamp(38px,6.4vw,76px)] font-bold leading-[1.05] tracking-[-0.035em]">
+        <h1 style={{ animationDelay: '.15s' }} className="hero-in my-[22px] whitespace-pre-line text-[clamp(30px,4.4vw,56px)] font-bold leading-[1.1] tracking-[-0.03em]">
           {h.title.before}<Highlight title={h.title} />{h.title.after}
         </h1>
         {!off('sec_hero_lead') && h.lead && <p style={{ animationDelay: '.28s' }} className="hero-in mx-auto max-w-[540px] whitespace-pre-line text-left text-[clamp(15px,1.5vw,17px)] leading-relaxed text-muted md:mx-0">
