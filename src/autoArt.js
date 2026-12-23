@@ -75,9 +75,9 @@ const MOTIFS = {
     }
     return s + `<circle cx="260" cy="320" r="170" fill="url(#g)" opacity=".85"/>`
   },
-  blobs(r, [a, b, c]) {
+  blobs(r) {
     let s = ''
-    for (let i = 0; i < 6; i++) s += `<circle cx="${f(r() * 1200)}" cy="${f(r() * 630)}" r="${f(120 + r() * 220)}" fill="${[a, b, c][i % 3]}" opacity="${f(0.35 + r() * 0.35)}" filter="url(#blur)"/>`
+    for (let i = 0; i < 6; i++) s += `<circle cx="${f(r() * 1200)}" cy="${f(r() * 630)}" r="${f(160 + r() * 240)}" fill="url(#bl${i % 3})" opacity="${f(0.45 + r() * 0.35)}"/>`
     for (let i = 0; i < 40; i++) s += `<circle cx="${f(r() * 1200)}" cy="${f(r() * 630)}" r="${f(1 + r() * 2.5)}" fill="#fff" opacity="${f(0.3 + r() * 0.6)}"/>`
     return s
   },
@@ -96,7 +96,9 @@ export function autoCover({ seed = 'x', palette, label = '' } = {}) {
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b}" stop-opacity=".95"/><stop offset=".55" stop-color="#120f2a"/><stop offset="1" stop-color="#07080f"/></linearGradient>
 <radialGradient id="g"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>
 <radialGradient id="spot" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>
-<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter></defs>
+<radialGradient id="bl0"><stop offset="0" stop-color="${a}" stop-opacity=".85"/><stop offset=".55" stop-color="${a}" stop-opacity=".35"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>
+<radialGradient id="bl1"><stop offset="0" stop-color="${b}" stop-opacity=".85"/><stop offset=".55" stop-color="${b}" stop-opacity=".35"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>
+<radialGradient id="bl2"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset=".55" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
 <rect width="1200" height="630" fill="url(#bg)"/><rect width="1200" height="630" fill="url(#spot)"/>${body}${chip}</svg>`)
 }
 
@@ -109,12 +111,14 @@ export function autoAvatar({ seed = 'x', text = 'CM', palette } = {}) {
   const style = Math.floor(r() * 3)
   if (style === 0) for (let i = 1; i <= 6; i++) deco += `<circle cx="300" cy="300" r="${i * 45}" fill="none" stroke="#fff" stroke-opacity="${f(0.04 + i * 0.015)}" stroke-width="2"/>`
   if (style === 1) for (let i = 0; i < 24; i++) { const t = (i / 24) * Math.PI * 2; deco += `<line x1="${f(300 + Math.cos(t) * 150)}" y1="${f(300 + Math.sin(t) * 150)}" x2="${f(300 + Math.cos(t) * (230 + r() * 60))}" y2="${f(300 + Math.sin(t) * (230 + r() * 60))}" stroke="#fff" stroke-opacity=".18" stroke-width="3" stroke-linecap="round"/>` }
-  if (style === 2) for (let i = 0; i < 5; i++) deco += `<circle cx="${f(100 + r() * 400)}" cy="${f(100 + r() * 400)}" r="${f(60 + r() * 120)}" fill="${[a, b, c][i % 3]}" opacity=".45" filter="url(#bl)"/>`
+  if (style === 2) for (let i = 0; i < 5; i++) deco += `<circle cx="${f(100 + r() * 400)}" cy="${f(100 + r() * 400)}" r="${f(80 + r() * 130)}" fill="url(#ab${i % 3})" opacity=".6"/>`
   for (let i = 0; i < 18; i++) deco += `<circle cx="${f(60 + r() * 480)}" cy="${f(60 + r() * 480)}" r="${f(2 + r() * 4)}" fill="#fff" opacity="${f(0.25 + r() * 0.5)}"/>`
   const t = esc(String(text || '').slice(0, 3).toUpperCase())
   return toUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
 <defs><radialGradient id="av" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${c}"/><stop offset=".5" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>
-<filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter></defs>
+<radialGradient id="ab0"><stop offset="0" stop-color="${a}" stop-opacity=".85"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>
+<radialGradient id="ab1"><stop offset="0" stop-color="${b}" stop-opacity=".85"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>
+<radialGradient id="ab2"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
 <rect width="600" height="600" fill="url(#av)"/>${deco}
 <text x="300" y="300" dy=".35em" text-anchor="middle" font-family="Inter,system-ui,Arial,sans-serif" font-size="${t.length > 2 ? 170 : 210}" font-weight="900" letter-spacing="-8" fill="#fff" fill-opacity=".9">${t}</text></svg>`)
 }

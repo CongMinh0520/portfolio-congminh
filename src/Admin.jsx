@@ -1,29 +1,32 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, demoMode, demoAccount } from './supabase.js'
 import { GRADS, SECTIONS } from './siteBase.js'
 import { loadTable, loadSettings } from './useContent.js'
 import { useSettingsRow, LoadError } from './settingsRow.jsx'
-import RichEditor from './RichEditor.jsx'
 import CursorFX, { POINTERS, TRAILS, parseCursor, joinCursor } from './CursorFX.jsx'
 import HeroAdmin, { ImageField } from './HeroAdmin.jsx'
-import SeasonAdmin from './SeasonAdmin.jsx'
-import AutoPostAdmin from './AutoPostAdmin.jsx'
 import { subscribePosts, subscribeTable } from './live.js'
 import PublishButton from './PublishButton.jsx'
 import { postStatus, STATUS_PATCH, STATUS_ORDER, sortPosts, publishPatch } from './postStatus.js'
 import MessagesAdmin, { loadMessages, isIn, SetupHelp } from './MessagesAdmin.jsx'
 import LangPage, { LangTabs, EnEditor, missingOf } from './LangAdmin.jsx'
 import AccountAdmin, { profileOf } from './AccountAdmin.jsx'
-import BrandAdmin from './BrandAdmin.jsx'
-import NotifyAdmin from './NotifyAdmin.jsx'
 import { notifyOf, fire, setTabCount, loadAdminSettings } from './notify.js'
 import { useAdminLang, setAdminLang, useA, at, adminLocale, adminDictReady, loadAdminDict } from './adminLang.js'
 // Ngày đăng trong danh sách: 12/10/2026 (Việt) hoặc Oct 12, 2026 (English)
 const fmtDay = d => { const t = new Date(`${String(d).slice(0, 10)}T00:00:00`); return isNaN(t) ? d : adminLocale() === 'vi-VN' ? String(d).slice(0, 10).split('-').reverse().join('/') : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) }
-import StatsPanel from './StatsAdmin.jsx'
-import VersionAdmin from './VersionAdmin.jsx'
-import BackupAdmin from './BackupAdmin.jsx'
-import SettingsHub, { SETTINGS_TABS } from './SettingsHub.jsx'
+import { SETTINGS_TABS } from './adminTabs.js'
+// Tách trình soạn thảo (TipTap) và các trang ít mở hơn sang chunk riêng để Admin mở nhanh hơn
+const RichEditor = lazy(() => import('./RichEditor.jsx'))
+const SeasonAdmin = lazy(() => import('./SeasonAdmin.jsx'))
+const AutoPostAdmin = lazy(() => import('./AutoPostAdmin.jsx'))
+const BrandAdmin = lazy(() => import('./BrandAdmin.jsx'))
+const NotifyAdmin = lazy(() => import('./NotifyAdmin.jsx'))
+const StatsPanel = lazy(() => import('./StatsAdmin.jsx'))
+const VersionAdmin = lazy(() => import('./VersionAdmin.jsx'))
+const BackupAdmin = lazy(() => import('./BackupAdmin.jsx'))
+const SettingsHub = lazy(() => import('./SettingsHub.jsx'))
+const SelfTestAdmin = lazy(() => import('./SelfTestAdmin.jsx'))
 import { mergeSite, applyThemeColors } from './siteConfig.js'
 import { markOwner } from './stats.js'
 import { BrandIcon, BrandLogo, brandOf, useFavicon } from './Brand.jsx'
@@ -31,7 +34,6 @@ import { TR_FIELDS, SETTINGS_TR, CTA_TR } from './i18n.js'
 import { Markdown } from './Detail.jsx'
 import { href, postPath, projectPath, bugPath, bugCode, navigate, usePath } from './router.js'
 import { BugReport, BugBadges, SEVERITIES, PRIORITIES, STATUSES } from './Bugs.jsx'
-import SelfTestAdmin from './SelfTestAdmin.jsx'
 import { mergeHero, DEFAULT_HERO } from './HeroVisual.jsx'
 import { autoCover, coverOf, newSeed } from './autoArt.js'
 import AdminSearch, { focusWhenReady, jumpToText, textOf, isMac } from './AdminSearch.jsx'
@@ -236,7 +238,7 @@ function Field({ id, type, value, onChange, form, table, toast, opts }) {
     return <ImageField id={id} wide value={value} fallback={fallback} onChange={onChange} toast={toast}
       extra={<button type="button" onClick={() => onChange(autoCover({ seed: newSeed(), palette: kind === 'project' ? (form.grad || 'neon') : undefined, label: kind === 'project' ? (form.category || '').split('·')[0].trim() : 'BLOG' }))} className={`${ghost} px-3 py-1.5 text-xs`}>✨ {a('Tạo mẫu khác')}</button>} />
   }
-  if (type === 'markdown') return <RichEditor id={id} value={value} onChange={onChange} />
+  if (type === 'markdown') return <Suspense fallback={<div className="min-h-[280px] rounded-lg border border-line bg-[#0b0d16] p-4 text-sm text-muted">…</div>}><RichEditor id={id} value={value} onChange={onChange} /></Suspense>
   if (type === 'check') {
     const noUrl = !String(form?.url || '').trim()
     return (
@@ -1138,30 +1140,32 @@ export default function Admin() {
         </header>
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          {page === 'dashboard' && <Dashboard go={go} counts={counts} />}
-          {page === 'hub' && (
-            <SettingsHub
-              tab={hubTab} subTab={hubSub} onPickTab={k => goHub(k)} toast={toast} go={go} session={session} live={live}
-              setBrand={setBrand} setNotify={setNotify} onBackupChanged={() => { refreshCounts(); refreshMessages() }}
-              LayoutForm={LayoutForm} CursorPage={CursorPage} Icon={Icon}
-              renderManager={tbl => <Manager key={tbl} table={tbl} toast={toast} openNew={0} openId={openId} onChanged={refreshCounts} live={live} />}
-            />
-          )}
-          {page === 'settings' && <SettingsForm toast={toast} />}
-          {page === 'layout' && <LayoutForm toast={toast} />}
-          {page === 'selftest' && <SelfTestAdmin toast={toast} />}
-          {page === 'cursor' && <CursorPage toast={toast} />}
-          {page === 'hero' && <HeroAdmin toast={toast} />}
-          {page === 'season' && <SeasonAdmin toast={toast} />}
-          {page === 'lang' && <LangPage toast={toast} go={go} />}
-          {page === 'notify' && <NotifyAdmin toast={toast} onSaved={setNotify} />}
-          {page === 'brand' && <BrandAdmin toast={toast} onSaved={setBrand} />}
-          {page === 'account' && <AccountAdmin session={session} toast={toast} />}
-          {page === 'messages' && <MessagesAdmin toast={toast} live={msgLive} onChanged={refreshMessages} openThread={openThread} />}
-          {page === 'autopost' && <AutoPostAdmin toast={toast} go={go} live={live} />}
-          {page === 'version' && <VersionAdmin />}
-          {page === 'backup' && <BackupAdmin toast={toast} onChanged={() => { refreshCounts(); refreshMessages() }} />}
-          {SCHEMA[page] && <Manager key={page} table={page} toast={toast} openNew={openNew} openId={openId} onChanged={refreshCounts} live={live} />}
+          <Suspense fallback={<p className="py-12 text-center text-sm text-muted">{a('Đang tải…')}</p>}>
+            {page === 'dashboard' && <Dashboard go={go} counts={counts} />}
+            {page === 'hub' && (
+              <SettingsHub
+                tab={hubTab} subTab={hubSub} onPickTab={k => goHub(k)} toast={toast} go={go} session={session} live={live}
+                setBrand={setBrand} setNotify={setNotify} onBackupChanged={() => { refreshCounts(); refreshMessages() }}
+                LayoutForm={LayoutForm} CursorPage={CursorPage} Icon={Icon}
+                renderManager={tbl => <Manager key={tbl} table={tbl} toast={toast} openNew={0} openId={openId} onChanged={refreshCounts} live={live} />}
+              />
+            )}
+            {page === 'settings' && <SettingsForm toast={toast} />}
+            {page === 'layout' && <LayoutForm toast={toast} />}
+            {page === 'selftest' && <SelfTestAdmin toast={toast} />}
+            {page === 'cursor' && <CursorPage toast={toast} />}
+            {page === 'hero' && <HeroAdmin toast={toast} />}
+            {page === 'season' && <SeasonAdmin toast={toast} />}
+            {page === 'lang' && <LangPage toast={toast} go={go} />}
+            {page === 'notify' && <NotifyAdmin toast={toast} onSaved={setNotify} />}
+            {page === 'brand' && <BrandAdmin toast={toast} onSaved={setBrand} />}
+            {page === 'account' && <AccountAdmin session={session} toast={toast} />}
+            {page === 'messages' && <MessagesAdmin toast={toast} live={msgLive} onChanged={refreshMessages} openThread={openThread} />}
+            {page === 'autopost' && <AutoPostAdmin toast={toast} go={go} live={live} />}
+            {page === 'version' && <VersionAdmin />}
+            {page === 'backup' && <BackupAdmin toast={toast} onChanged={() => { refreshCounts(); refreshMessages() }} />}
+            {SCHEMA[page] && <Manager key={page} table={page} toast={toast} openNew={openNew} openId={openId} onChanged={refreshCounts} live={live} />}
+          </Suspense>
         </main>
       </div>
 

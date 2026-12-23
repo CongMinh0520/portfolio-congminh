@@ -82,8 +82,46 @@ export function staticMeta(page, { tag = '', n = 1, settings, lang = DEFAULT_LOC
   return { ...pageUrls(origin, path, lang), title: `${title} — ${SITE_NAME}`, ogTitle: title, desc: sp.desc, type: 'website', image: image || ogImage(origin, '', title, sp.kind) }
 }
 
+const minsOf = t => Math.max(1, Math.round(String(t || '').split(/\s+/).filter(Boolean).length / 200))
+const omitKeys = (obj, keys) => {
+  if (!obj || typeof obj !== 'object') return obj
+  const out = { ...obj }
+  for (const k of keys) delete out[k]
+  return out
+}
+
+/** Rút gọn dữ liệu nhúng vào HTML: bỏ nội dung markdown dài của các mục không phải trang đang xem để giảm dung lượng HTML. */
+export function slimHomeData(data, { keepPostId, keepProjectId, keepBugId } = {}) {
+  if (!data || typeof data !== 'object') return data
+  const out = { ...data, _slim: true }
+  if (Array.isArray(data.posts)) {
+    out.posts = data.posts.map(p => {
+      if (keepPostId != null && String(p.id) === String(keepPostId)) return p
+      const { content, ...rest } = p
+      const en = p.en ? omitKeys(p.en, ['content']) : p.en
+      if (en && p.en?.content) en.read_mins = minsOf(p.en.content)
+      return { ...rest, read_mins: minsOf(content || p.excerpt), ...(en !== undefined ? { en } : {}) }
+    })
+  }
+  if (Array.isArray(data.projects)) {
+    out.projects = data.projects.map(p => {
+      if (keepProjectId != null && String(p.id) === String(keepProjectId)) return p
+      const { content, ...rest } = p
+      return { ...rest, ...(p.en ? { en: omitKeys(p.en, ['content']) } : {}) }
+    })
+  }
+  if (Array.isArray(data.bugs)) {
+    out.bugs = data.bugs.map(b => {
+      if (keepBugId != null && String(b.id) === String(keepBugId)) return b
+      const { content, steps, expected, actual, ...rest } = b
+      return { ...rest, ...(b.en ? { en: omitKeys(b.en, ['content', 'steps', 'expected', 'actual']) } : {}) }
+    })
+  }
+  return out
+}
+
 /** Chèn thẻ meta, noindex (404) và dữ liệu trang chủ (src/useContent.js đọc thẻ cm-data) vào khung HTML */
-export function renderPage(shell, { meta, status = 200, data }) {
+export function renderPage(shell, { meta, status = 200, data, keep }) {
   let html = shell
   if (meta) {
     if (meta.lang) html = html.replace(/(<html\b[^>]*\blang=")[^"]*"/i, (_, start) => start + esc(meta.lang) + '"')
@@ -115,6 +153,6 @@ export function renderPage(shell, { meta, status = 200, data }) {
   }
   // Trang không tồn tại hoặc bật chặn lập chỉ mục toàn trang: báo Google đừng lập chỉ mục
   if (status === 404 || meta?.noindex) html = html.replace(/<\/head>/i, '<meta name="robots" content="noindex">\n</head>')
-  if (data) html = html.replace(/<\/body>/i, `<script id="cm-data" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n</body>`)
+  if (data) html = html.replace(/<\/body>/i, `<script id="cm-data" type="application/json">${JSON.stringify(slimHomeData(data, keep)).replace(/</g, '\\u003c')}</script>\n</body>`)
   return html
 }

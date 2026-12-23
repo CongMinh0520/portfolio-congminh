@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { configured, rpcHome, selectTable, selectSettings } from './api.js'
 import { DEMO_SETTINGS } from './siteBase.js'
 import { sortPosts } from './postStatus.js'
@@ -42,7 +42,10 @@ const cache = {
 }
 // Dữ liệu máy chủ nhúng sẵn trong HTML (api/page.js): có thì vẽ trang ngay, không chờ gọi Supabase. Chỉ dùng một lần.
 let inlined = (() => {
-  try { const d = JSON.parse(document.getElementById('cm-data')?.textContent || 'null'); return d && [...LIST_TABLES.map(t => [t, d[t] || []]), ['settings', d.settings]] } catch { return null }
+  try {
+    const d = JSON.parse(document.getElementById('cm-data')?.textContent || 'null')
+    return d ? { pairs: [...LIST_TABLES.map(t => [t, d[t] || []]), ['settings', d.settings]], slim: !!d._slim } : null
+  } catch { return null }
 })()
 const takeInlined = () => { const v = inlined; inlined = null; return v }
 
@@ -64,26 +67,50 @@ function shape(pairs, demo = {}) {
 
 // Trang chủ: đọc từ Supabase (hoặc backend demo); bảng nào lỗi thì dùng dữ liệu mẫu.
 // Từng bảng được tải riêng nên bảng nào chưa tạo (VD chưa chạy migration footer) chỉ rơi về dữ liệu mẫu của bảng đó.
-export function useContent() {
+export function useContent(urgent = false) {
   // ready = đã có dữ liệu thật; trước đó trang chưa vẽ nội dung để khách (và Google) không thấy dữ liệu mẫu chớp qua
   const [content, setContent] = useState(() => {
-    const c = configured && (takeInlined() || cache.get())
-    return c ? { ...shape(c), ready: true, raw: JSON.stringify(c) } : { ...Object.fromEntries(LIST_TABLES.map(t => [t, []])), settings: DEMO_SETTINGS, ready: false }
+    if (!configured) return { ...Object.fromEntries(LIST_TABLES.map(t => [t, []])), settings: DEMO_SETTINGS, ready: false, slim: false }
+    const inl = takeInlined()
+    const cached = !inl ? cache.get() : null
+    const pairs = inl ? inl.pairs : cached
+    return pairs ? { ...shape(pairs), ready: true, slim: !!(inl && inl.slim), raw: JSON.stringify(pairs) } : { ...Object.fromEntries(LIST_TABLES.map(t => [t, []])), settings: DEMO_SETTINGS, ready: false, slim: false }
   })
+  const aliveRef = useRef(true)
+  const fetchedRef = useRef(false)
+  const timerRef = useRef(0)
   useEffect(() => {
-    let live = true
-    fetchAll().then(async pairs => {
-      if (!live) return
-      // Nội dung mẫu dài chỉ tải khi có bảng lỗi (VD chưa chạy SQL) — trang thật bình thường không phải tải
-      const failed = pairs.some(r => !r)
-      const demo = failed ? (await import('./data.js')).demo : {}
-      if (!live) return
-      const raw = JSON.stringify(pairs)
-      // Không đổi gì so với bản đang hiện (lấy từ bộ nhớ) thì khỏi vẽ lại
-      setContent(c => c.ready && c.raw === raw ? c : { ...shape(pairs, demo), ready: true, raw })
-      if (configured && !failed) cache.set(pairs)
-    })
-    return () => { live = false }
+    aliveRef.current = true
+    return () => {
+      aliveRef.current = false
+      if (timerRef.current) { 'cancelIdleCallback' in window ? cancelIdleCallback(timerRef.current) : clearTimeout(timerRef.current); timerRef.current = 0 }
+    }
   }, [])
+  useEffect(() => {
+    if (fetchedRef.current) return
+    const run = () => {
+      if (fetchedRef.current || !aliveRef.current) return
+      fetchedRef.current = true
+      timerRef.current = 0
+      fetchAll().then(async pairs => {
+        if (!aliveRef.current) return
+        // Nội dung mẫu dài chỉ tải khi có bảng lỗi (VD chưa chạy SQL) — trang thật bình thường không phải tải
+        const failed = pairs.some(r => !r)
+        const demo = failed ? (await import('./data.js')).demo : {}
+        if (!aliveRef.current) return
+        const raw = JSON.stringify(pairs)
+        // Không đổi gì so với bản đang hiện (lấy từ bộ nhớ) thì khỏi vẽ lại
+        setContent(c => c.ready && !c.slim && c.raw === raw ? c : { ...shape(pairs, demo), ready: true, slim: false, raw })
+        if (configured && !failed) cache.set(pairs)
+      })
+    }
+    // Chưa có dữ liệu khởi tạo hoặc đang mở trang chi tiết cần dữ liệu đầy đủ: hủy hẹn giờ rảnh và tải ngay
+    if (!content.ready || urgent) {
+      if (timerRef.current) { 'cancelIdleCallback' in window ? cancelIdleCallback(timerRef.current) : clearTimeout(timerRef.current); timerRef.current = 0 }
+      run()
+    } else if (!timerRef.current) {
+      timerRef.current = 'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 4500 }) : setTimeout(run, 1800)
+    }
+  }, [urgent, content.ready])
   return content
 }

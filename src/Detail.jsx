@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { coverOf } from './autoArt.js'
 import { href, safeUrl, postPath, projectPath, tagPath, blogPath, slugify } from './router.js'
 import { useT } from './i18n.js'
-import { warmPost } from './prefetch.js'
+import { fmtDate, readMins, tagsOf, Tag, BlogCard, blogPages } from './PostCard.jsx'
 import ProjectReport from './ProjectReport.jsx'
 import { parseProjectReport } from './projectReport.js'
+
+export { fmtDate, readMins, Tag, BlogCard, blogPages }
 
 const grad = 'bg-gradient-to-r from-pink to-purple'
 const wrap = 'mx-auto w-[min(760px,100%-32px)] sm:w-[min(760px,100%-48px)]'
@@ -93,36 +95,6 @@ export function Markdown({ text = '' }) {
   return <div className="space-y-5 text-[16.5px] leading-[1.8] text-[#c9cbd8]">{blocks}</div>
 }
 
-export const fmtDate = (d, lang = 'vi') => { if (!d) return ''; const t = new Date(d); return isNaN(t) ? d : t.toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN', { day: 'numeric', month: 'long', year: 'numeric' }) }
-export const readMins = t => Math.max(1, Math.round(String(t || '').split(/\s+/).length / 200))
-const tagsOf = p => (Array.isArray(p?.tags) ? p.tags : String(p?.tags || '').split(',')).map(s => String(s).trim()).filter(Boolean)
-
-export const Tag = ({ t, small }) => (
-  <a href={href(tagPath(t))} className={`inline-flex min-h-6 items-center rounded-full border border-line bg-white/5 text-[#c9cbd8] transition hover:border-purple hover:text-white ${small ? 'px-2 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'}`}>#{t}</a>
-)
-
-/** Thẻ bài viết dùng chung: trang chủ, trang Blog, bài liên quan */
-export function BlogCard({ po, compact }) {
-  const { t, lang } = useT()
-  const link = href(postPath(po)), tags = tagsOf(po), cover = coverOf(po, 'post')
-  return (
-    <div data-cursor-label={t('cursor.read')} {...warmPost(po, cover)} className="group h-full overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-[#171a2c] to-card transition duration-300 hover:-translate-y-1.5 hover:border-purple/60 hover:shadow-[0_20px_50px_#6650ff22]">
-      <a href={link} className="block aspect-[1200/630] overflow-hidden bg-[#0b0d16]" tabIndex={-1} aria-hidden>
-        <img src={cover} alt="" width="1200" height="630" loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-[1.06]" />
-      </a>
-      <div className={compact ? 'p-5' : 'p-7'}>
-        <p className="mb-2 flex flex-wrap gap-x-2 text-xs text-muted">
-          {po.published_at && <span>{fmtDate(po.published_at, lang)}</span>}{po.published_at && <span aria-hidden>·</span>}<span>{t('post.mins', { n: readMins(po.content || po.excerpt) })}</span>
-        </p>
-        <h3 className={`mb-2 font-semibold ${compact ? 'text-[17px]' : 'text-[19px]'}`}><a href={link} className="block transition hover:text-pink">{po.title}</a></h3>
-        {!compact && po.excerpt && <p className="text-[14.5px] text-muted">{po.excerpt}</p>}
-        {tags.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{tags.slice(0, 3).map(t => <Tag key={t} t={t} small />)}</div>}
-        {!compact && <a href={link} className="mt-3.5 inline-flex min-h-6 items-center gap-1.5 text-[13px] font-semibold">{t('post.read')} <span className="transition group-hover:translate-x-1.5">→</span></a>}
-      </div>
-    </div>
-  )
-}
-
 /* ---------------- Trang danh sách Blog ---------------- */
 const PAGE = 9
 // Các số trang cần hiện: luôn có trang đầu, trang cuối, trang hiện tại ±1; chỗ bị bỏ thay bằng "…"
@@ -151,13 +123,6 @@ function Pagination({ cur, total, tag }) {
       {cur < total ? link(cur + 1, <><span className="hidden sm:inline">{t('pg.next')}&nbsp;</span><span aria-hidden>›</span></>) : off(<><span className="hidden sm:inline">{t('pg.next')}&nbsp;</span><span aria-hidden>›</span></>)}
     </nav>
   )
-}
-
-/** Danh sách bài sau khi lọc thẻ + tổng số trang (dùng chung cho trang Blog và thẻ SEO) */
-export function blogPages(posts, tag, perPage = PAGE) {
-  const n = Math.max(1, Number(perPage) || PAGE)
-  const list = tag ? posts.filter(p => tagsOf(p).some(t => t.toLowerCase() === tag.toLowerCase())) : posts
-  return { list, total: Math.max(1, Math.ceil(list.length / n)), perPage: n }
 }
 
 export function BlogList({ posts, tag, pageNo = 1, rss = true, perPage = PAGE }) {
@@ -295,7 +260,7 @@ function Cta({ cta }) {
   )
 }
 
-export function PostDetail({ id, posts, cta }) {
+export function PostDetail({ id, posts, cta, loading = false }) {
   const { t, lang } = useT()
   const index = posts.findIndex(p => String(p.id) === String(id)), po = posts[index]
   const heads = useMemo(() => headingsOf(po?.content || ''), [po?.content])
@@ -328,7 +293,7 @@ export function PostDetail({ id, posts, cta }) {
             </div>
           )}
           {showToc && <Toc heads={heads} mobile />}
-          <div className="mt-8">{po.content ? <Markdown text={po.content} /> : <p className="text-muted">{t('post.empty')}</p>}</div>
+          <div className="mt-8">{po.content ? <Markdown text={po.content} /> : loading ? <p className="text-muted" aria-busy="true">…</p> : <p className="text-muted">{t('post.empty')}</p>}</div>
           {po.url && <a href={safeUrl(po.url)} target="_blank" rel="noreferrer" className="mt-10 inline-flex items-center gap-2 rounded-xl border border-purple bg-purple/10 px-5 py-3 text-sm font-semibold transition hover:bg-purple/25">{t('post.source')}</a>}
           <Cta cta={cta} />
         </div>
@@ -348,7 +313,7 @@ export function PostDetail({ id, posts, cta }) {
   )
 }
 
-export function ProjectDetail({ id, projects }) {
+export function ProjectDetail({ id, projects, loading = false }) {
   const { t, lang } = useT()
   const index = projects.findIndex(p => String(p.id) === String(id)), p = projects[index]
   if (!p) return <NotFound label={t('proj.notfound')} />
@@ -377,7 +342,7 @@ export function ProjectDetail({ id, projects }) {
             )}
           </dl>
         )}
-        {!report && <div className="mt-10">{p.content ? <Markdown text={p.content} /> : <p className="text-muted">{t('proj.empty')}</p>}</div>}
+        {!report && <div className="mt-10">{p.content ? <Markdown text={p.content} /> : loading ? <p className="text-muted" aria-busy="true">…</p> : <p className="text-muted">{t('proj.empty')}</p>}</div>}
       </div>
       {report && <ProjectReport key={`${p.id}-${lang}`} report={report} lang={lang} />}
       <div className={wrap}>

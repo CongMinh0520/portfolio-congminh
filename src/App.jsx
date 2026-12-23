@@ -6,11 +6,15 @@ const Admin = lazy(() => import('./Admin.jsx'))
 // Hiệu ứng chuột / mùa: mã vẽ chỉ tải SAU khi trang đã hiện (lúc trình duyệt rảnh), và chỉ khi thật sự bật + thiết bị dùng được
 const CursorFX = lazy(() => import('./CursorFX.jsx'))
 const SeasonFX = lazy(() => import('./SeasonFX.jsx'))
-// Trang Kiểm thử và CV online: chỉ tải khi mở đúng trang đó
+// Trang Kiểm thử, CV online và các trang chi tiết: chỉ tải khi mở đúng trang đó
 const SelfTestPage = lazy(() => import('./SelfTest.jsx'))
 const CvPage = lazy(() => import('./CvPage.jsx'))
-import { PostDetail, ProjectDetail, BlogList, BlogCard, blogPages, NotFoundPage } from './Detail.jsx'
-import { BugCard, BugDetail } from './Bugs.jsx'
+const PostDetail = lazy(() => import('./Detail.jsx').then(m => ({ default: m.PostDetail })))
+const ProjectDetail = lazy(() => import('./Detail.jsx').then(m => ({ default: m.ProjectDetail })))
+const BlogList = lazy(() => import('./Detail.jsx').then(m => ({ default: m.BlogList })))
+const NotFoundPage = lazy(() => import('./Detail.jsx').then(m => ({ default: m.NotFoundPage })))
+const BugDetail = lazy(() => import('./Bugs.jsx').then(m => ({ default: m.BugDetail })))
+import { BlogCard, BugCard, blogPages } from './PostCard.jsx'
 import { trackView } from './stats.js'
 import { HASH, href, safeUrl, navigate, usePath, idFromSlug, postPath, projectPath, blogPath, bugPath } from './router.js'
 import { DEFAULT_LOCALE, isLocale, localePath, splitLocale } from '../locale.js'
@@ -224,17 +228,26 @@ function Navbar({ off, forced, langSwitch, brand, scrollProgress = true }) {
 
 function Hero({ off, hero: h, cv: cvFile, cvName = 'CongMinh-CV.pdf' }) {
   const { t } = useT()
+  const ref = useRef(null)
   const cv = off('sec_hero_cv') ? '' : cvFile
+  // Tạm dừng các hiệu ứng vô hạn trong Hero (chữ RGB chạy, vòng xoay, thẻ lơ lửng) khi cuộn ra khỏi màn hình
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => { e.isIntersecting ? el.removeAttribute('data-paused') : el.setAttribute('data-paused', '') })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   return (
-    <header id="home" className="mx-auto flex w-[min(1180px,100%-32px)] flex-col-reverse items-center justify-between gap-14 py-12 text-center sm:w-[min(1180px,100%-32px)] sm:w-[min(1180px,100%-48px)] md:min-h-[calc(100svh-72px)] md:flex-row md:gap-16 md:py-[70px] md:text-left">
+    <header ref={ref} id="home" className="mx-auto flex w-[min(1180px,100%-32px)] flex-col-reverse items-center justify-between gap-14 py-12 text-center sm:w-[min(1180px,100%-48px)] md:min-h-[calc(100svh-72px)] md:flex-row md:gap-16 md:py-[70px] md:text-left">
       <div className="parallax-slow max-w-[620px]">
         {!off('sec_hero_badge') && h.badge.text && <span style={{ animationDelay: '.05s', background: h.badge.bg, color: h.badge.color }} className="hero-in inline-flex items-center gap-2 rounded-md px-3 py-[7px] text-[11px] font-bold tracking-[2px]">
           <i className="ping-dot size-[7px] rounded-full" style={{ background: h.badge.dot }} /> {h.badge.text}
         </span>}
-        <h1 style={{ animationDelay: '.15s', fontSize: `clamp(${Math.max(24, Math.round((Number(h.title.size) || 56) * 0.56))}px, ${((Number(h.title.size) || 56) / 12.5).toFixed(2)}vw, ${Number(h.title.size) || 56}px)` }} className="hero-in my-[22px] whitespace-pre-line font-bold leading-[1.1] tracking-[-0.03em]">
+        <h1 style={{ fontSize: `clamp(${Math.max(24, Math.round((Number(h.title.size) || 56) * 0.56))}px, ${((Number(h.title.size) || 56) / 12.5).toFixed(2)}vw, ${Number(h.title.size) || 56}px)` }} className="my-[22px] whitespace-pre-line font-bold leading-[1.1] tracking-[-0.03em]">
           {h.title.before}<Highlight title={h.title} />{h.title.after}
         </h1>
-        {!off('sec_hero_lead') && h.lead && <p style={{ animationDelay: '.28s' }} className="hero-in mx-auto max-w-[540px] whitespace-pre-line text-left text-[clamp(15px,1.5vw,17px)] leading-relaxed text-muted md:mx-0">
+        {!off('sec_hero_lead') && h.lead && <p className="mx-auto max-w-[540px] whitespace-pre-line text-left text-[clamp(15px,1.5vw,17px)] leading-relaxed text-muted md:mx-0">
           {h.lead}
         </p>}
         {!off('sec_hero_buttons') && (!off('sec_work') || !off('sec_contact') || cv) && <div style={{ animationDelay: '.4s' }} className="hero-in mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
@@ -386,8 +399,9 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const cursorOn = v => !!v && v !== 'none' && v !== 'none+none' && !matchMedia('(pointer: coarse)').matches && !calm()
 
 function Site({ path }) {
-  const raw = useContent()
   const route = splitLocale(path)
+  const urgent = /^\/(?:blog|du-an|bug)\/.+/.test(route.path.split('?')[0])
+  const raw = useContent(urgent)
   const lang = useSiteLang(raw.settings, route.lang)
   useFavicon(brandOf(raw.settings))
   useEffect(() => { document.documentElement.lang = lang }, [lang])
@@ -411,10 +425,13 @@ function FloatingActions({ ui, lang }) {
   const [showTop, setShowTop] = useState(false)
   useEffect(() => {
     if (ui?.back_to_top === false) return
-    const onScroll = () => setShowTop(scrollY > 420)
-    onScroll()
-    addEventListener('scroll', onScroll, { passive: true })
-    return () => removeEventListener('scroll', onScroll)
+    const mark = document.createElement('div')
+    mark.setAttribute('aria-hidden', 'true')
+    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:420px;pointer-events:none;visibility:hidden'
+    document.body.prepend(mark)
+    const io = new IntersectionObserver(([e]) => setShowTop(!e.isIntersecting))
+    io.observe(mark)
+    return () => { io.disconnect(); mark.remove() }
   }, [ui?.back_to_top])
   const qc = ui?.quick_contact
   const qcHref = qc?.show && qc?.url ? safeUrl(qc.url).replace(/^#$/, '') : ''
@@ -431,7 +448,7 @@ function FloatingActions({ ui, lang }) {
       )}
       {ui?.back_to_top !== false && showTop && (
         <button type="button" onClick={() => smoothScrollTo(0)} aria-label={lang === 'en' ? 'Back to top' : 'Lên đầu trang'} title={lang === 'en' ? 'Back to top' : 'Lên đầu trang'}
-          className="grid size-10 place-items-center rounded-full border border-line bg-[#141728]/90 text-sm text-[#dfe0ea] shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:border-purple hover:text-white">
+          className="grid size-10 place-items-center rounded-full border border-line bg-[#141728f2] text-sm text-[#dfe0ea] shadow-lg transition hover:-translate-y-0.5 hover:border-purple hover:text-white">
           ↑
         </button>
       )}
@@ -594,12 +611,14 @@ function SiteBody({ path, raw, lang }) {
       <Navbar key={page} brand={brandOf(settings)} langSwitch={settings.lang_switch !== false} scrollProgress={site.ui.scroll_progress !== false} off={off} forced={missing || page === 'selftest' ? 'none' : page === 'post' || page === 'blog' ? 'blog' : page === 'project' ? 'work' : page === 'bug' ? 'bugs' : null} />
       {page !== 'home' ? (
         <main id="noi-dung">
-          {missing && <NotFoundPage what={page === 'post' ? t('post.notfound') : page === 'project' ? t('proj.notfound') : page === 'bug' ? t('bugs.notfound') : ''} path={pathname} posts={blogPosts} />}
-          {page === 'blog' && <BlogList posts={blogPosts} tag={tag} pageNo={pageNo} rss={!off('sec_blog_rss')} perPage={site.ui.blog_per_page} />}
-          {page === 'post' && post && <PostDetail id={id} posts={blogPosts} cta={hero.post_cta} />}
-          {page === 'project' && proj && <ProjectDetail id={id} projects={off('sec_work') ? [] : projects} />}
-          {page === 'bug' && bug && <BugDetail id={id} bugs={shownBugs} selfTest={!off('sec_selftest_line') && !off('sec_page_selftest')} />}
-          {page === 'selftest' && <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}><SelfTestPage settings={settings} /></Suspense>}
+          <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+            {missing && <NotFoundPage what={page === 'post' ? t('post.notfound') : page === 'project' ? t('proj.notfound') : page === 'bug' ? t('bugs.notfound') : ''} path={pathname} posts={blogPosts} />}
+            {page === 'blog' && <BlogList posts={blogPosts} tag={tag} pageNo={pageNo} rss={!off('sec_blog_rss')} perPage={site.ui.blog_per_page} />}
+            {page === 'post' && post && <PostDetail id={id} posts={blogPosts} cta={hero.post_cta} loading={raw.slim} />}
+            {page === 'project' && proj && <ProjectDetail id={id} projects={off('sec_work') ? [] : projects} loading={raw.slim} />}
+            {page === 'bug' && bug && <BugDetail id={id} bugs={shownBugs} selfTest={!off('sec_selftest_line') && !off('sec_page_selftest')} loading={raw.slim} />}
+            {page === 'selftest' && <SelfTestPage settings={settings} />}
+          </Suspense>
         </main>
       ) : (
       <main id="noi-dung" className="overflow-x-clip">

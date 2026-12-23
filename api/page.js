@@ -56,7 +56,8 @@ export async function GET(request) {
   }
   if (!meta) status = 404
 
-  // Nhúng dữ liệu trang chủ. Trình duyệt vẫn tự tải bản mới ở nền nên sửa trong Admin vẫn hiện ra.
-  html = renderPage(html, { meta, status, data: await dataP })
+  // Nhúng dữ liệu trang chủ (rút gọn nội dung dài của các mục khác). Trình duyệt vẫn tự tải bản mới ở nền nên sửa trong Admin vẫn hiện ra.
+  const keep = type === 'post' && id ? { keepPostId: id } : type === 'project' && id ? { keepProjectId: id } : type === 'bug' && id ? { keepBugId: id } : undefined
+  html = renderPage(html, { meta, status, data: await dataP, keep })
   return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400' } })
 }

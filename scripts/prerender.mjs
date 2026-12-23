@@ -45,14 +45,14 @@ const time = d => Date.parse(d) || 0
 
 let n = 0
 const write = (path, body) => { const f = join(DIST, path); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, body); n++ }
-const page = (path, meta, status = 200) => write(path, renderPage(shell, { meta, status, data }))
+const page = (path, meta, status = 200, keep) => write(path, renderPage(shell, { meta, status, data, keep }))
 
 page('index.html', homeMeta(data.settings, socials, ORIGIN, DEFAULT_LOCALE))
 for (const lang of LOCALES) {
   page(`${lang}.html`, homeMeta(data.settings, socials, ORIGIN, lang))
-  for (const p of posts) page(`${lang}${postPath(p)}.html`, localizedMeta(postMeta, p, ORIGIN, lang, ['title', 'excerpt', 'content']))
-  for (const p of projects) page(`${lang}${projectPath(p)}.html`, localizedMeta(projectMeta, p, ORIGIN, lang, ['title', 'description', 'category']))
-  for (const b of bugs) page(`${lang}${bugPath(b)}.html`, localizedMeta(bugMeta, b, ORIGIN, lang, ['title', 'product', 'actual']))
+  for (const p of posts) page(`${lang}${postPath(p)}.html`, localizedMeta(postMeta, p, ORIGIN, lang, ['title', 'excerpt', 'content']), 200, { keepPostId: p.id })
+  for (const p of projects) page(`${lang}${projectPath(p)}.html`, localizedMeta(projectMeta, p, ORIGIN, lang, ['title', 'description', 'category']), 200, { keepProjectId: p.id })
+  for (const b of bugs) page(`${lang}${bugPath(b)}.html`, localizedMeta(bugMeta, b, ORIGIN, lang, ['title', 'product', 'actual']), 200, { keepBugId: b.id })
   for (const key of Object.keys(STATIC)) if (!STATIC[key].off || !hidden.includes(STATIC[key].off)) {
     page(`${lang}/${key}.html`, staticMeta(key, { settings: data.settings, lang }, ORIGIN))
   }

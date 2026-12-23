@@ -7,6 +7,7 @@ import { Markdown } from '@tiptap/markdown'
 import { Placeholder } from '@tiptap/extensions'
 import Image from '@tiptap/extension-image'
 import { useA, at } from './adminLang.js'
+import './rich-editor.css'
 
 const P = {
   bold: 'M7 5h6a3.5 3.5 0 0 1 0 7H7z M7 12h7a3.5 3.5 0 0 1 0 7H7z',

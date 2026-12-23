@@ -47,8 +47,12 @@ const adminSections = () => {
   const ID = 'virtual:admin-sections', RID = '\0' + ID
   const SKIP_PAGES = new Set(['settings', 'layout', 'messages'])
   const src = f => readFileSync(new URL(`./src/${f}`, import.meta.url), 'utf8')
-  const importsOf = code => Object.fromEntries([...code.matchAll(/^import\s+([^;]+?)\s+from\s+'\.\/(\w+\.jsx)'/gm)]
-    .flatMap(([, names, file]) => names.replace(/[{}]/g, ' ').split(/[\s,]+/).filter(n => /^[A-Z]/.test(n)).map(n => [n, file])))
+  const importsOf = code => Object.fromEntries([
+    ...[...code.matchAll(/^import\s+([^;]+?)\s+from\s+'\.\/(\w+\.jsx)'/gm)]
+      .flatMap(([, names, file]) => names.replace(/[{}]/g, ' ').split(/[\s,]+/).filter(n => /^[A-Z]/.test(n)).map(n => [n, file])),
+    ...[...code.matchAll(/^const\s+([A-Z]\w*)\s*=\s*lazy\(\s*\(\)\s*=>\s*import\('\.\/(\w+\.jsx)'\)\s*\)/gm)]
+      .map(([, name, file]) => [name, file]),
+  ])
   // Thân một component viết ngay trong Admin.jsx (VD Dashboard): từ "function X(" tới khối/hàm kế tiếp
   const bodyOf = (code, name) => {
     const i = code.indexOf(`function ${name}(`); if (i < 0) return ''

@@ -20,13 +20,24 @@ const loadTurnstile = () => turnstileLoading ||= new Promise((ok, fail) => {
   document.head.appendChild(s)
 })
 
-/** Ô chống spam: Turnstile thật khi có site key; bản demo dùng ô xác nhận giả lập */
-function Captcha({ onToken, resetKey }) {
+/** Ô chống spam: Turnstile thật khi có site key; bản demo dùng ô xác nhận giả lập.
+ *  Chỉ tải script Turnstile khi khung gần vào màn hình hoặc người dùng tương tác với form. */
+function Captcha({ onToken, resetKey, active = false }) {
   const { t, lang } = useT()
   const box = useRef(null); const wid = useRef(null)
   const [demoOk, setDemoOk] = useState(false); const [failed, setFailed] = useState(false)
+  const [near, setNear] = useState(false)
+  const ready = active || near
   useEffect(() => {
-    if (demoMode || !SITE_KEY) return
+    if (demoMode || !SITE_KEY || ready) return
+    const el = box.current
+    if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect() } }, { rootMargin: '300px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ready])
+  useEffect(() => {
+    if (demoMode || !SITE_KEY || !ready) return
     let alive = true; setFailed(false)
     loadTurnstile().then(ts => {
       if (!alive || !box.current) return
@@ -38,7 +49,7 @@ function Captcha({ onToken, resetKey }) {
       })
     }).catch(() => { turnstileLoading = null; if (alive) { setFailed(true); onToken('') } })
     return () => { alive = false; if (wid.current != null) try { window.turnstile?.remove(wid.current) } catch {} wid.current = null }
-  }, [resetKey, lang])
+  }, [resetKey, lang, ready])
   useEffect(() => { setDemoOk(false) }, [resetKey])
   if (demoMode || !SITE_KEY) return (
     <button type="button" onClick={() => { setDemoOk(true); onToken('demo') }} aria-pressed={demoOk}
@@ -60,6 +71,7 @@ export default function Contact({ settings: s, socials = [], site }) {
   const [f, setF] = useState({ name: '', email: '', message: '', website: '' })
   const [err, setErr] = useState({}); const [token, setToken] = useState('')
   const [state, setState] = useState('idle'); const [msg, setMsg] = useState(''); const [round, setRound] = useState(0)
+  const [engaged, setEngaged] = useState(false)
   const set = k => e => { setF({ ...f, [k]: e.target.value }); setErr({ ...err, [k]: '' }) }
 
   const submit = async e => {
@@ -128,7 +140,7 @@ export default function Contact({ settings: s, socials = [], site }) {
             </div>
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="space-y-5">
+          <form onSubmit={submit} onFocus={() => setEngaged(true)} noValidate className="space-y-5">
             <div>
               <h3 className="text-xl font-semibold">{t('ct.form')}</h3>
               <p className="mt-1 text-sm text-muted">{t('ct.req').split('*')[0]}<span className="text-pink">*</span>{t('ct.req').split('*')[1]}</p>
@@ -139,7 +151,7 @@ export default function Contact({ settings: s, socials = [], site }) {
             {/* Ô bẫy cho bot: người thật không thấy, không điền */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={set('website')} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
             <div>
-              <Captcha onToken={t => { setToken(t); setErr(e => ({ ...e, captcha: '' })) }} resetKey={round} />
+              <Captcha onToken={t => { setToken(t); setErr(e => ({ ...e, captcha: '' })) }} resetKey={round} active={engaged} />
               {err.captcha && <p className="mt-1.5 text-xs text-red-300">{err.captcha}</p>}
             </div>
             {state === 'error' && <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">{msg}</p>}
