@@ -1,7 +1,7 @@
 // Trang /cv: CV dựng tự động từ nội dung web (giới thiệu, học vấn, kỹ năng, kinh nghiệm, dự án, liên hệ).
 // Nền trắng, khổ A4; bấm "In / Lưu PDF" là ra file PDF gọn. Tùy chỉnh các mục trong Admin → Cài đặt → CV & Hồ sơ PDF.
 import { href, safeUrl, projectPath, bugPath } from './router.js'
-import { useT } from './i18n.js'
+import { useT, LANGS, chooseLang } from './i18n.js'
 import { SITE } from './seo.js'
 import { safePdfName } from './siteConfig.js'
 
@@ -36,6 +36,14 @@ export default function CvPage({ hero, settings: s, site: siteCfg, socials, skil
     <main id="noi-dung" className="cv-page min-h-screen py-6 sm:py-10">
       <div className="no-print mx-auto mb-5 flex w-[min(820px,100%-32px)] flex-wrap items-center gap-3">
         <a href={href('/')} className="mr-auto text-sm text-muted transition hover:text-white">{t('post.home')}</a>
+        {s.lang_switch !== false && (
+          <div role="group" aria-label={t('nav.lang')} className="flex flex-none rounded-full border border-line bg-white/5 p-0.5 text-[12px] font-semibold">
+            {LANGS.map(([k, name, short]) => (
+              <button key={k} type="button" lang={k} title={name} aria-pressed={lang === k} onClick={() => chooseLang(k)}
+                className={`rounded-full px-2.5 py-1 transition ${lang === k ? 'bg-gradient-to-r from-pink to-purple text-white' : 'text-[#9a9db3] hover:text-white'}`}>{short}</button>
+            ))}
+          </div>
+        )}
         {cv && <a href={cv} target="_blank" rel="noopener" download={dlName} className={`${ctl} border border-line text-[#dfe0ea] hover:border-purple/60 hover:text-white`}>{t('cv.pdf')}</a>}
         <button type="button" onClick={() => window.print()} className={`${ctl} bg-gradient-to-r from-pink to-purple text-white`}>{t('cv.print')}</button>
         <p className="w-full text-xs text-muted">{t('cv.tip')}</p>
@@ -107,7 +115,7 @@ export default function CvPage({ hero, settings: s, site: siteCfg, socials, skil
             <ul className="space-y-3">
               {projects.map(p => (
                 <li key={p.id} className="cv-item">
-                  <a href={origin + projectPath(p)} className="font-bold text-[#11121a] hover:underline">{p.title}</a>
+                  <a href={href(projectPath(p))} className="font-bold text-[#11121a] hover:underline">{p.title}</a>
                   {[p.role, p.duration].filter(Boolean).length > 0 && <span className="text-[12.5px] text-[#5b5e70]"> · {[p.role, p.duration].filter(Boolean).join(' · ')}</span>}
                   {p.description && <p>{p.description}</p>}
                   {(p.tools || []).length > 0 && <p className="text-[12.5px] text-[#5b5e70]">{p.tools.join(' · ')}</p>}
@@ -120,7 +128,7 @@ export default function CvPage({ hero, settings: s, site: siteCfg, socials, skil
         {cvOpt.show_bugs !== false && bugs.length > 0 && (
           <Sec title={t('cv.bugs')}>
             <ul className="list-disc space-y-1 pl-5 marker:text-[#6650ff]">
-              {bugs.map(b => <li key={b.id}><a href={origin + bugPath(b)} className={link}>{b.title}</a></li>)}
+              {bugs.map(b => <li key={b.id}><a href={href(bugPath(b))} className={link}>{b.title}</a></li>)}
             </ul>
           </Sec>
         )}
